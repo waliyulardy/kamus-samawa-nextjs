@@ -130,14 +130,16 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
                 aria-pressed={dir === 'smw' ? 'true' : 'false'}
                 onClick={() => handleDirChange('smw')}
               >
-                Samawa → Indonesia
+                <span className="dir-full">Samawa → Indonesia</span>
+                <span className="dir-short">Samawa → ID</span>
               </button>
               <button
                 type="button"
                 aria-pressed={dir === 'indo' ? 'true' : 'false'}
                 onClick={() => handleDirChange('indo')}
               >
-                Indonesia → Samawa
+                <span className="dir-full">Indonesia → Samawa</span>
+                <span className="dir-short">ID → Samawa</span>
               </button>
             </div>
 
