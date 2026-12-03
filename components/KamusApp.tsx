@@ -15,6 +15,7 @@ import { AboutTab } from './AboutTab';
 import { EntryDetailPanel } from './EntryDetailPanel';
 import { GuideTab } from './GuideTab';
 import { HighlightedText } from './HighlightedText';
+import { PwaInstallButton } from './PwaInstallButton';
 import { QuizTab } from './QuizTab';
 import { SavedTab } from './SavedTab';
 import { ThemeToggle } from './ThemeToggle';
@@ -498,6 +499,7 @@ export function KamusApp() {
             <span className="topbar-mobile-pill" aria-live="polite">
               {activeTabLabel[activeTab]}
             </span>
+            <PwaInstallButton />
             <ThemeToggle />
           </div>
         </div>

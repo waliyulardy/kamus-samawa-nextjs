@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { PwaRegister } from '../components/PwaRegister';
 import { SITE_URL } from '../lib/dictionary';
 import './globals.css';
 
@@ -23,6 +24,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#161311' },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -30,6 +35,12 @@ export const metadata: Metadata = {
   title: 'Kamus Samawa — Indonesia',
   description:
     'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+  applicationName: 'Kamus Samawa',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Kamus Samawa',
+  },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
@@ -77,7 +88,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('kamus-samawa-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('kamus-samawa-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}}catch(e){}})();(function(){window.__deferredPwaPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPwaPrompt=e;window.dispatchEvent(new Event('pwa-prompt-ready'));});})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -87,9 +98,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <PwaRegister />
+        {children}
+      </body>
     </html>
   );
 }

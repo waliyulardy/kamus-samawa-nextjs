@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Kamus Samawa — Indonesia",
+  "short_name": "Kamus Samawa",
+  "description": "Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat, varian dialek, flashcard kuis, dan tata fonologi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f5f0",
+  "theme_color": "#9a3412",
+  "lang": "id",
+  "categories": ["education", "books", "reference"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
