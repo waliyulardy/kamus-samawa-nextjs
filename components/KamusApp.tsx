@@ -354,14 +354,6 @@ export function KamusApp() {
 
   const visibleSlice = results.slice(0, shown);
 
-  const activeTabLabel: Record<TabKey, string> = {
-    kamus: 'Leksikon',
-    kuis: 'Flashcard Kuis',
-    tersimpan: 'Tersimpan',
-    panduan: 'Tata Fonologi & Dialek',
-    tentang: 'Tentang',
-  };
-
   const renderFilterControls = () => (
     <>
       <p className="filter-label">Jelajah abjad</p>
@@ -520,9 +512,6 @@ export function KamusApp() {
           </nav>
 
           <div className="topbar-right">
-            <span className="topbar-mobile-pill" aria-live="polite">
-              {activeTabLabel[activeTab]}
-            </span>
             <PwaInstallButton />
             <ThemeToggle />
           </div>

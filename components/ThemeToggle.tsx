@@ -1,10 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'kamus-samawa-theme';
+
+const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
+  { value: 'light', label: 'Terang' },
+  { value: 'dark', label: 'Gelap' },
+  { value: 'system', label: 'Ikuti Sistem' },
+];
 
 function applyTheme(mode: ThemeMode) {
   const root = document.documentElement;
@@ -15,8 +21,55 @@ function applyTheme(mode: ThemeMode) {
   }
 }
 
+function ThemeIcon({ mode }: { mode: ThemeMode }) {
+  if (mode === 'light') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </svg>
+    );
+  }
+  if (mode === 'dark') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
+  );
+}
+
 export function ThemeToggle() {
   const [mode, setMode] = useState<ThemeMode>('system');
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -30,9 +83,30 @@ export function ThemeToggle() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (ev: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(ev.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
   const handleSelect = (next: ThemeMode) => {
     setMode(next);
     applyTheme(next);
+    setOpen(false);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -40,65 +114,74 @@ export function ThemeToggle() {
     }
   };
 
+  const currentLabel =
+    THEME_OPTIONS.find((opt) => opt.value === mode)?.label ?? 'Ikuti Sistem';
+
   return (
-    <div className="theme-switch" role="group" aria-label="Mode tampilan">
+    <div className="theme-dropdown" ref={rootRef}>
       <button
         type="button"
-        aria-pressed={mode === 'light' ? 'true' : 'false'}
-        data-tip="Mode Terang"
-        aria-label="Mode Terang"
-        onClick={() => handleSelect('light')}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        aria-pressed={mode === 'dark' ? 'true' : 'false'}
-        data-tip="Mode Gelap"
-        aria-label="Mode Gelap"
-        onClick={() => handleSelect('dark')}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        aria-pressed={mode === 'system' ? 'true' : 'false'}
-        data-tip="Ikuti Sistem"
+        className="theme-dropdown-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Mode tampilan: ${currentLabel}`}
+        data-tip={open ? undefined : `Mode tampilan (${currentLabel})`}
         data-tip-align="end"
-        aria-label="Ikuti Sistem"
-        onClick={() => handleSelect('system')}
+        onClick={() => setOpen((prev) => !prev)}
       >
+        <ThemeIcon mode={mode} />
         <svg
+          className="theme-dropdown-chevron"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
         >
-          <rect x="2" y="3" width="20" height="14" rx="2" />
-          <path d="M8 21h8M12 17v4" />
+          <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
+
+      {open ? (
+        <div
+          className="theme-dropdown-menu"
+          role="menu"
+          aria-label="Pilih mode tampilan"
+        >
+          {THEME_OPTIONS.map((opt) => {
+            const active = mode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                className={active ? 'active' : undefined}
+                onClick={() => handleSelect(opt.value)}
+              >
+                <ThemeIcon mode={opt.value} />
+                <span>{opt.label}</span>
+                {active ? (
+                  <svg
+                    className="theme-dropdown-check"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }
