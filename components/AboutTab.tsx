@@ -1,4 +1,5 @@
 import { dictionaryStats, posCounts, posFull } from '../lib/dictionary';
+import { SourceAttribution } from './SourceAttribution';
 
 type AboutTabProps = {
   active: boolean;
@@ -52,16 +53,7 @@ export function AboutTab({ active }: AboutTabProps) {
             </div>
 
             <div className="about-mobile-source">
-              <p>
-                Sumber data: Kamus Samawa–Indonesia (Kantor Bahasa), diekstrak dari PDF
-                hal. 17–169. Sebagian entri hasil ekstraksi otomatis masih mungkin
-                mengandung sisa kesalahan baca — gunakan sebagai bahan rujukan awal dan
-                validasi.
-              </p>
-              <p className="about-credit">
-                Web &amp; kurasi digital oleh <strong>Ardy</strong> ·{' '}
-                <a href="mailto:waliyulardy@gmail.com">waliyulardy@gmail.com</a>
-              </p>
+              <SourceAttribution creditClassName="about-credit" />
             </div>
           </div>
 

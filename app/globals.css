@@ -3161,6 +3161,27 @@ mark {
   color: var(--ink)
 }
 
+.about-mobile-source a,
+.sticky-footer a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent-ink) 50%, transparent);
+  text-underline-offset: 2px;
+  transition: text-decoration-color .15s ease;
+}
+
+.about-mobile-source a:hover,
+.about-mobile-source a:focus-visible,
+.sticky-footer a:hover,
+.sticky-footer a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.about-credit a strong,
+.sticky-footer-credit a strong {
+  color: inherit
+}
+
 @media (max-width:700px) {
   .sticky-footer {
     display: none

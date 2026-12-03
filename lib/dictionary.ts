@@ -20,6 +20,9 @@ export type Entry = {
 export type SearchMode = 'all' | 'samawa' | 'indo';
 
 export const SITE_URL = 'https://kamussumbawa.waliyulardy.id';
+export const SOURCE_PDF_URL =
+  'https://repositori.kemendikdasmen.go.id/23862/1/KAMUS%20SAMAWA%20INDONESIA.pdf';
+export const AUTHOR_SITE_URL = 'https://waliyulardy.id';
 
 export type IndexedEntry = Entry & {
   id: number;

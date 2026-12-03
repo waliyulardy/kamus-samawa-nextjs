@@ -18,6 +18,7 @@ import { HighlightedText } from './HighlightedText';
 import { PwaInstallButton } from './PwaInstallButton';
 import { QuizTab } from './QuizTab';
 import { SavedTab } from './SavedTab';
+import { SourceAttribution } from './SourceAttribution';
 import { ThemeToggle } from './ThemeToggle';
 
 type TabKey = 'kamus' | 'kuis' | 'tersimpan' | 'panduan' | 'tentang';
@@ -1130,15 +1131,10 @@ export function KamusApp() {
       {/* Sticky footer untuk Desktop/Tablet (> 700px); di mobile disembunyikan & tampil di tab Tentang */}
       <footer className="sticky-footer">
         <div className="wrap sticky-footer-inner">
-          <p className="sticky-footer-text">
-            Sumber data: Kamus Samawa–Indonesia (Kantor Bahasa), diekstrak dari PDF hal.
-            17–169. Sebagian entri hasil ekstraksi otomatis masih mungkin mengandung sisa
-            kesalahan baca — gunakan sebagai bahan rujukan awal dan validasi.
-          </p>
-          <p className="sticky-footer-credit">
-            Web &amp; kurasi digital oleh <strong>Ardy</strong> ·{' '}
-            <a href="mailto:waliyulardy@gmail.com">waliyulardy@gmail.com</a>
-          </p>
+          <SourceAttribution
+            textClassName="sticky-footer-text"
+            creditClassName="sticky-footer-credit"
+          />
         </div>
       </footer>
 
