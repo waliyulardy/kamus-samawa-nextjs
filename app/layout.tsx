@@ -1,0 +1,95 @@
+import type { Metadata, Viewport } from 'next';
+import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { SITE_URL } from '../lib/dictionary';
+import './globals.css';
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  colorScheme: 'light dark',
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: 'Kamus Samawa — Indonesia',
+  description:
+    'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+  },
+  keywords: [
+    'Kamus Samawa',
+    'Kamus Sumbawa',
+    'Bahasa Samawa',
+    'Bahasa Sumbawa',
+    'Kamus Samawa Indonesia',
+    'Kosa kata Sumbawa',
+    'Dialek Sumbawa',
+  ],
+  authors: [{ name: 'Ardy', url: 'mailto:waliyulardy@gmail.com' }],
+  creator: 'Ardy',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    siteName: 'Kamus Samawa — Indonesia',
+    title: 'Kamus Samawa — Indonesia',
+    description:
+      'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+    url: `${SITE_URL}/`,
+    images: [
+      {
+        url: '/kamus-samawa-share.jpg',
+        width: 1600,
+        height: 1600,
+        alt: 'Kamus Samawa — 3.105 kata Samawa–Indonesia',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Kamus Samawa — Indonesia',
+    description:
+      'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+    images: ['/kamus-samawa-share.jpg'],
+  },
+};
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('kamus-samawa-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="id"
+      className={`${newsreader.variable} ${plusJakartaSans.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

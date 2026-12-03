@@ -1,0 +1,1062 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type IndexedEntry,
+  type SearchMode,
+  alphaCounts,
+  dictionaryStats,
+  filterAndScoreEntries,
+  indexedEntries,
+  posCounts,
+  posShort,
+} from '../lib/dictionary';
+import { AboutTab } from './AboutTab';
+import { EntryDetailPanel } from './EntryDetailPanel';
+import { GuideTab } from './GuideTab';
+import { HighlightedText } from './HighlightedText';
+import { QuizTab } from './QuizTab';
+import { SavedTab } from './SavedTab';
+import { ThemeToggle } from './ThemeToggle';
+
+type TabKey = 'kamus' | 'kuis' | 'tersimpan' | 'panduan' | 'tentang';
+
+const PAGE_SIZE = 40;
+const SAVED_STORAGE_KEY = 'kamus-samawa-saved';
+const SPECIAL_CHARS = [
+  { ch: 'é', title: 'Sisipkan é' },
+  { ch: 'ě', title: 'Sisipkan ě' },
+  { ch: 'ó', title: 'Sisipkan ó' },
+  { ch: "'", title: "Sisipkan tanda petik (bunyi hamzah, seperti pada do')" },
+];
+const EMPTY_SUGGESTIONS = ['makan', 'rumah', 'orang', 'pergi', 'air', 'anak'];
+
+function getDailyEntry(): IndexedEntry {
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  return indexedEntries[seed % indexedEntries.length];
+}
+
+function TabIcon({ tab }: { tab: TabKey }) {
+  if (tab === 'kamus') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.8-3.8" />
+      </svg>
+    );
+  }
+  if (tab === 'kuis') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 9h18" />
+        <path d="M8 15h5" />
+      </svg>
+    );
+  }
+  if (tab === 'tersimpan') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+  }
+  if (tab === 'panduan') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" />
+        <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+  );
+}
+
+export function KamusApp() {
+  const [activeTab, setActiveTab] = useState<TabKey>('kamus');
+  const [spotlight, setSpotlight] = useState<{ entry: IndexedEntry; isRandom: boolean }>({
+    entry: indexedEntries[0],
+    isRandom: false,
+  });
+
+  const [inputQuery, setInputQuery] = useState('');
+  const [query, setQuery] = useState('');
+  const [mode, setMode] = useState<SearchMode>('all');
+  const [letter, setLetter] = useState('');
+  const [pos, setPos] = useState('');
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const [selectedId, setSelectedId] = useState<number>(indexedEntries[0]?.id ?? -1);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [charTrayPinned, setCharTrayPinned] = useState(false);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [savedLoaded, setSavedLoaded] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const topbarRef = useRef<HTMLElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const firstCardRef = useRef<HTMLButtonElement>(null);
+
+  // Set deterministic daily word on client mount to avoid static-export hydration mismatch
+  useEffect(() => {
+    setSpotlight({ entry: getDailyEntry(), isRandom: false });
+  }, []);
+
+  // Hydrate saved words from localStorage
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter(
+            (id): id is number =>
+              typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
+          );
+          setSavedIds(valid);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setSavedLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!savedLoaded) return;
+    try {
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(savedIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [savedIds, savedLoaded]);
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQuery(inputQuery);
+      setShown(PAGE_SIZE);
+    }, 130);
+    return () => window.clearTimeout(timer);
+  }, [inputQuery]);
+
+  const results = useMemo(
+    () => filterAndScoreEntries({ query, mode, letter, pos }),
+    [query, mode, letter, pos],
+  );
+
+  // Auto-select first result when current selection is not in results
+  useEffect(() => {
+    if (results.length > 0 && !results.some((e) => e.id === selectedId)) {
+      setSelectedId(results[0].id);
+    }
+  }, [results, selectedId]);
+
+  const selectedEntry = useMemo(
+    () => (selectedId >= 0 ? indexedEntries[selectedId] ?? null : null),
+    [selectedId],
+  );
+
+  // Lock body scroll when mobile detail sheet is open
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [sheetOpen]);
+
+  // Close filter drawer when clicking outside dock
+  useEffect(() => {
+    if (!filterDrawerOpen) return;
+    const onPointerDown = (ev: MouseEvent) => {
+      if (dockRef.current && !dockRef.current.contains(ev.target as Node)) {
+        setFilterDrawerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [filterDrawerOpen]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setSheetOpen(false);
+        setFilterDrawerOpen(false);
+      } else if (
+        ev.key === '/' &&
+        activeTab === 'kamus' &&
+        document.activeElement !== searchInputRef.current
+      ) {
+        ev.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [activeTab]);
+
+  const switchTab = useCallback((name: TabKey) => {
+    setActiveTab(name);
+    setSheetOpen(false);
+    setFilterDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleBrandClick = () => {
+    setActiveTab('kamus');
+    setSheetOpen(false);
+    setFilterDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const selectEntry = useCallback((id: number, openSheetOnMobile: boolean) => {
+    if (!indexedEntries[id]) return;
+    setSelectedId(id);
+    if (openSheetOnMobile && typeof window !== 'undefined' && window.innerWidth <= 900) {
+      setSheetOpen(true);
+    }
+  }, []);
+
+  const openEntryFromElsewhere = useCallback(
+    (id: number) => {
+      setActiveTab('kamus');
+      setFilterDrawerOpen(false);
+      selectEntry(id, true);
+      window.requestAnimationFrame(() => {
+        if (typeof window !== 'undefined' && window.innerWidth > 900) {
+          dockRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+      });
+    },
+    [selectEntry],
+  );
+
+  const toggleSave = useCallback((id: number) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }, []);
+
+  const handleShuffleSpotlight = () => {
+    if (indexedEntries.length <= 1) return;
+    let next: IndexedEntry;
+    do {
+      next = indexedEntries[Math.floor(Math.random() * indexedEntries.length)];
+    } while (next.id === spotlight.entry.id);
+    setSpotlight({ entry: next, isRandom: true });
+  };
+
+  const handleSearchSubmit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    setQuery(inputQuery);
+    setShown(PAGE_SIZE);
+    const immediate = filterAndScoreEntries({
+      query: inputQuery,
+      mode,
+      letter,
+      pos,
+    });
+    if (immediate.length > 0) {
+      selectEntry(immediate[0].id, true);
+      if (typeof window !== 'undefined' && window.innerWidth > 900) {
+        firstCardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  };
+
+  const handleClearSearch = () => {
+    setInputQuery('');
+    setQuery('');
+    setShown(PAGE_SIZE);
+    searchInputRef.current?.focus();
+  };
+
+  const handleInsertChar = (ch: string) => {
+    const input = searchInputRef.current;
+    if (!input) return;
+    input.focus();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const nextValue = input.value.slice(0, start) + ch + input.value.slice(end);
+    setInputQuery(nextValue);
+    window.requestAnimationFrame(() => {
+      input.selectionStart = input.selectionEnd = start + ch.length;
+    });
+  };
+
+  const handleResetFilters = () => {
+    setInputQuery('');
+    setQuery('');
+    setLetter('');
+    setPos('');
+    setShown(PAGE_SIZE);
+  };
+
+  const activeFilterCount = (letter ? 1 : 0) + (pos ? 1 : 0);
+  const showCharTray = searchFocused || charTrayPinned;
+  const showFilterChipStrip = activeFilterCount > 0 || Boolean(query);
+
+  const resultTitle = query
+    ? `Hasil untuk “${query}”`
+    : letter
+      ? `Huruf ${letter}`
+      : 'Semua kata';
+
+  const visibleSlice = results.slice(0, shown);
+
+  const activeTabLabel: Record<TabKey, string> = {
+    kamus: 'Leksikon',
+    kuis: 'Flashcard Kuis',
+    tersimpan: 'Tersimpan',
+    panduan: 'Tata Fonologi & Dialek',
+    tentang: 'Tentang',
+  };
+
+  const renderFilterControls = () => (
+    <>
+      <p className="filter-label">Jelajah abjad</p>
+      <div className="alpha">
+        <button
+          type="button"
+          aria-pressed={letter === '' ? 'true' : 'false'}
+          onClick={() => {
+            setLetter('');
+            setShown(PAGE_SIZE);
+          }}
+        >
+          Semua
+        </button>
+        {alphaCounts.map(({ letter: L, count }) => (
+          <button
+            key={L}
+            type="button"
+            aria-pressed={letter === L ? 'true' : 'false'}
+            onClick={() => {
+              setLetter(L);
+              setShown(PAGE_SIZE);
+            }}
+          >
+            {L}
+            <small>{count}</small>
+          </button>
+        ))}
+      </div>
+
+      <div className="posrow" aria-label="Filter kelas kata">
+        {posCounts.map(({ pos: p, count }) => (
+          <button
+            key={p}
+            type="button"
+            aria-pressed={pos === p ? 'true' : 'false'}
+            onClick={() => {
+              setPos((prev) => (prev === p ? '' : p));
+              setShown(PAGE_SIZE);
+            }}
+          >
+            <b>{p}</b>
+            {posShort(p)} · {count.toLocaleString('id-ID')}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
+  const scrollDockToTop = useCallback(() => {
+    const dock = dockRef.current;
+    if (!dock || typeof window === 'undefined') return;
+    const topbarHeight =
+      topbarRef.current?.getBoundingClientRect().height ??
+      (window.innerWidth <= 700 ? 48 : 58);
+    const rect = dock.getBoundingClientRect();
+    if (rect.top > topbarHeight + 2) {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({
+        top: window.scrollY + rect.top - topbarHeight,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+    }
+  }, []);
+
+  return (
+    <div className="app-shell">
+      {/* Sticky Top App Bar: selalu ada di semua tab */}
+      <header className="topbar" ref={topbarRef}>
+        <div className="wrap topbar-inner">
+          <button
+            type="button"
+            className="topbar-brand"
+            onClick={handleBrandClick}
+            data-tip="Kembali ke beranda"
+            data-tip-align="start"
+          >
+            Kamus <em>Samawa</em>
+          </button>
+
+          <nav className="topbar-tabs" role="tablist" aria-label="Bagian kamus">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'kamus' ? 'true' : 'false'}
+              onClick={() => switchTab('kamus')}
+            >
+              <TabIcon tab="kamus" />
+              <span>Leksikon</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'kuis' ? 'true' : 'false'}
+              onClick={() => switchTab('kuis')}
+            >
+              <TabIcon tab="kuis" />
+              <span>
+                <span className="tab-quiz-long">Flashcard </span>Kuis
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'tersimpan' ? 'true' : 'false'}
+              onClick={() => switchTab('tersimpan')}
+            >
+              <TabIcon tab="tersimpan" />
+              <span>Tersimpan</span>
+              <span className="tab-badge">{savedIds.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'panduan' ? 'true' : 'false'}
+              onClick={() => switchTab('panduan')}
+            >
+              <TabIcon tab="panduan" />
+              <span>
+                <span className="tab-long">Tata </span>Fonologi &amp; Dialek
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'tentang' ? 'true' : 'false'}
+              onClick={() => switchTab('tentang')}
+            >
+              <TabIcon tab="tentang" />
+              <span>Tentang</span>
+            </button>
+          </nav>
+
+          <div className="topbar-right">
+            <span className="topbar-mobile-pill" aria-live="polite">
+              {activeTabLabel[activeTab]}
+            </span>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <div className="app-content">
+      {activeTab === 'kamus' ? (
+        <section className="hero">
+          <div className="wrap">
+            <div className="hero-top">
+              <div>
+                <h1>
+                  Kamus <em>Samawa</em> — Indonesia
+                </h1>
+                <p className="lead">
+                  Cari kata dalam <strong>bahasa Samawa (Sumbawa)</strong> dan temukan
+                  artinya dalam bahasa Indonesia — lengkap dengan contoh kalimat, varian
+                  dialek, dan kata turunan. Bisa juga dibalik: ketik kata Indonesia untuk
+                  menemukan padanannya dalam bahasa Samawa.
+                </p>
+              </div>
+            </div>
+
+            <div className="stats" aria-label="Statistik kamus">
+              <span className="stat">
+                <b>{dictionaryStats.entries.toLocaleString('id-ID')}</b> lema
+              </span>
+              <span className="stat">
+                <b>{dictionaryStats.sublemmas.toLocaleString('id-ID')}</b> sublema / kata
+                turunan
+              </span>
+              <span className="stat">
+                <b>{dictionaryStats.withExample.toLocaleString('id-ID')}</b> entri
+                bercontoh kalimat
+              </span>
+              <span className="stat">
+                <b>{dictionaryStats.withDialect.toLocaleString('id-ID')}</b> entri dengan
+                varian dialek
+              </span>
+            </div>
+
+            <div className="spotlight" aria-live="polite">
+              <span className="spotlight-badge">
+                {spotlight.isRandom ? 'Kata acak' : 'Kata hari ini'}
+              </span>
+              <div className="spotlight-body">
+                <div className="spotlight-word">
+                  {spotlight.entry.lemma}
+                  <span>
+                    {spotlight.entry.syllables} · {posShort(spotlight.entry.pos)}
+                  </span>
+                </div>
+                <div className="spotlight-def">{spotlight.entry.definition}</div>
+                {spotlight.entry.example_samawa ? (
+                  <div className="spotlight-ex">
+                    <i>“{spotlight.entry.example_samawa}”</i>
+                    {spotlight.entry.example_id ? ` — ${spotlight.entry.example_id}` : ''}
+                  </div>
+                ) : null}
+              </div>
+              <div className="spotlight-actions">
+                <button
+                  className="btn-ghost"
+                  type="button"
+                  onClick={() => openEntryFromElsewhere(spotlight.entry.id)}
+                >
+                  Lihat detail
+                </button>
+                <button
+                  className="btn-ghost"
+                  type="button"
+                  data-tip="Tampilkan kata acak lain"
+                  data-tip-pos="top"
+                  aria-label="Kata acak lain"
+                  onClick={handleShuffleSpotlight}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M16 3h5v5" />
+                    <path d="M4 20 21 3" />
+                    <path d="M21 16v5h-5" />
+                    <path d="m15 15 6 6" />
+                    <path d="M4 4l5 5" />
+                  </svg>
+                  Acak
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <div id="pane-kamus" className="tab-pane" hidden={activeTab !== 'kamus'}>
+        {/* Compact Sticky Search + Direction + Contextual Chars + Filter Trigger */}
+        <div className="dock" ref={dockRef}>
+          <div className="wrap">
+            <div className="dock-main">
+              <form className="searchbox" role="search" onSubmit={handleSearchSubmit}>
+                <svg
+                  className="search-ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.8-3.8" />
+                </svg>
+                <label className="sr-only" htmlFor="q">
+                  Cari kata
+                </label>
+                <input
+                  ref={searchInputRef}
+                  id="q"
+                  type="search"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={inputQuery}
+                  onFocus={() => {
+                    setSearchFocused(true);
+                    scrollDockToTop();
+                  }}
+                  onClick={scrollDockToTop}
+                  onBlur={() => setSearchFocused(false)}
+                  onChange={(ev) => setInputQuery(ev.target.value)}
+                  placeholder='Cari kata… "makan", "tau", "balé" (/ untuk fokus)'
+                />
+                <button
+                  type="button"
+                  className={`char-toggle${showCharTray ? ' active' : ''}`}
+                  aria-pressed={charTrayPinned ? 'true' : 'false'}
+                  data-tip="Karakter khusus (é, ě, ó, ')"
+                  data-tip-align="end"
+                  aria-label="Tampilkan karakter khusus Samawa"
+                  onMouseDown={(ev) => ev.preventDefault()}
+                  onClick={() => setCharTrayPinned((prev) => !prev)}
+                >
+                  é·ě
+                </button>
+                <button
+                  type="button"
+                  className={`clear-btn${inputQuery ? ' show' : ''}`}
+                  onClick={handleClearSearch}
+                  data-tip="Hapus pencarian"
+                  data-tip-align="end"
+                  aria-label="Hapus pencarian"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  >
+                    <path d="M5 5l14 14M19 5L5 19" />
+                  </svg>
+                </button>
+                <button type="submit" className="search-go">
+                  Cari
+                </button>
+              </form>
+
+              <div className="dock-controls">
+                <div className="seg" role="group" aria-label="Arah pencarian">
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'all' ? 'true' : 'false'}
+                    onClick={() => {
+                      setMode('all');
+                      setShown(PAGE_SIZE);
+                    }}
+                  >
+                    Semua
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'samawa' ? 'true' : 'false'}
+                    onClick={() => {
+                      setMode('samawa');
+                      setShown(PAGE_SIZE);
+                    }}
+                  >
+                    <span className="dir-full">Samawa → Indonesia</span>
+                    <span className="dir-short">Samawa → ID</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'indo' ? 'true' : 'false'}
+                    onClick={() => {
+                      setMode('indo');
+                      setShown(PAGE_SIZE);
+                    }}
+                  >
+                    <span className="dir-full">Indonesia → Samawa</span>
+                    <span className="dir-short">ID → Samawa</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={`filter-trigger${activeFilterCount > 0 ? ' has-active' : ''}`}
+                  aria-expanded={filterDrawerOpen ? 'true' : 'false'}
+                  data-tip="Filter abjad & kelas kata"
+                  data-tip-align="end"
+                  onClick={() => setFilterDrawerOpen((prev) => !prev)}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                  </svg>
+                  <span>Filter</span>
+                  {activeFilterCount > 0 ? (
+                    <span className="filter-count">{activeFilterCount}</span>
+                  ) : null}
+                </button>
+              </div>
+            </div>
+
+            {showCharTray ? (
+              <div className="charrow" aria-label="Karakter khusus Samawa">
+                <span>Karakter khusus:</span>
+                {SPECIAL_CHARS.map((item) => (
+                  <button
+                    key={item.ch}
+                    type="button"
+                    data-tip={item.title}
+                    data-tip-pos="top"
+                    aria-label={item.title}
+                    onMouseDown={(ev) => ev.preventDefault()}
+                    onClick={() => handleInsertChar(item.ch)}
+                  >
+                    {item.ch}
+                  </button>
+                ))}
+                <span className="charrow-note">pencarian tidak peka aksen (balé = bale)</span>
+              </div>
+            ) : null}
+
+            {showFilterChipStrip ? (
+              <div className="dock-chips" aria-label="Filter aktif">
+                {query ? (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={handleClearSearch}
+                    data-tip="Hapus kata pencarian"
+                    data-tip-pos="top"
+                  >
+                    <span>Cari: “{query}”</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ) : null}
+                {letter ? (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      setLetter('');
+                      setShown(PAGE_SIZE);
+                    }}
+                    data-tip="Hapus filter huruf"
+                    data-tip-pos="top"
+                  >
+                    <span>Huruf: {letter}</span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ) : null}
+                {pos ? (
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      setPos('');
+                      setShown(PAGE_SIZE);
+                    }}
+                    data-tip="Hapus filter kelas kata"
+                    data-tip-pos="top"
+                  >
+                    <span>
+                      {pos} · {posShort(pos)}
+                    </span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="chip-reset"
+                  onClick={handleResetFilters}
+                >
+                  Atur ulang
+                </button>
+              </div>
+            ) : null}
+
+            {filterDrawerOpen ? (
+              <div className="filter-drawer" aria-label="Panel filter cepat">
+                <div className="filter-drawer-head">
+                  <strong>Filter Abjad &amp; Kelas Kata</strong>
+                  <button
+                    type="button"
+                    className="filter-drawer-close"
+                    onClick={() => setFilterDrawerOpen(false)}
+                  >
+                    Selesai
+                  </button>
+                </div>
+                {renderFilterControls()}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <main className="main">
+          <div className="wrap">
+            <div className="result-head">
+              <h2>{resultTitle}</h2>
+              <span className="count">
+                {results.length.toLocaleString('id-ID')} kata
+                {results.length > shown
+                  ? ` · menampilkan ${Math.min(shown, results.length)}`
+                  : ''}
+              </span>
+            </div>
+
+            <div className="layout">
+              <div>
+                {results.length === 0 ? (
+                  <div className="empty">
+                    <h3>Tidak ada kata yang cocok</h3>
+                    <p>
+                      Coba ejaan lain — pencarian ini tidak peka huruf besar dan aksen,
+                      jadi <b>bale</b> juga menemukan <b>balé</b>. Periksa juga arah
+                      pencarian di atas: mode Samawa hanya mencari lema Samawa, mode
+                      Indonesia hanya mencari arti &amp; contoh Indonesianya.
+                    </p>
+                    <div className="suggest">
+                      {EMPTY_SUGGESTIONS.map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => {
+                            setInputQuery(term);
+                            setQuery(term);
+                            setMode('all');
+                            setLetter('');
+                            setPos('');
+                            setShown(PAGE_SIZE);
+                          }}
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="list">
+                      {visibleSlice.map((e, idx) => {
+                        const sublemmas = e.sublemmas ?? [];
+                        return (
+                          <button
+                            key={e.id}
+                            ref={idx === 0 ? firstCardRef : undefined}
+                            type="button"
+                            className={`card${e.id === selectedId ? ' selected' : ''}`}
+                            onClick={() => selectEntry(e.id, true)}
+                          >
+                            <span className="card-top">
+                              <span className="lemma">
+                                {mode === 'indo' ? (
+                                  e.lemma
+                                ) : (
+                                  <HighlightedText text={e.lemma} query={query} />
+                                )}
+                              </span>
+                              {e.syllables ? (
+                                <span className="syll">{e.syllables}</span>
+                              ) : null}
+                              {e.pos ? (
+                                <span className="pos-badge">
+                                  {e.pos} · {posShort(e.pos)}
+                                </span>
+                              ) : null}
+                              {e.dialects ? (
+                                <span className="dialect-badge">
+                                  dialek: {e.dialects}
+                                </span>
+                              ) : null}
+                            </span>
+
+                            <span className="card-def">
+                              {mode === 'samawa' ? (
+                                e.definition
+                              ) : (
+                                <HighlightedText text={e.definition} query={query} />
+                              )}
+                            </span>
+
+                            {e.example_samawa ? (
+                              <span className="card-ex">
+                                <i>“{e.example_samawa}”</i>
+                                {e.example_id ? (
+                                  <>
+                                    <br />
+                                    {mode === 'samawa' ? (
+                                      e.example_id
+                                    ) : (
+                                      <HighlightedText
+                                        text={e.example_id}
+                                        query={query}
+                                      />
+                                    )}
+                                  </>
+                                ) : null}
+                              </span>
+                            ) : null}
+
+                            {sublemmas.length > 0 ? (
+                              <span className="card-sub">
+                                {sublemmas.length} kata turunan:{' '}
+                                {sublemmas
+                                  .slice(0, 3)
+                                  .map((s) => s.term)
+                                  .join(', ')}
+                                {sublemmas.length > 3 ? ', …' : ''}
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {results.length > shown ? (
+                      <button
+                        type="button"
+                        className="loadmore"
+                        onClick={() => setShown((prev) => prev + PAGE_SIZE)}
+                      >
+                        Muat lebih banyak (
+                        {(results.length - shown).toLocaleString('id-ID')} lagi)
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+
+              <EntryDetailPanel
+                entry={selectedEntry}
+                sheetOpen={sheetOpen}
+                isSaved={selectedEntry ? savedIds.includes(selectedEntry.id) : false}
+                onToggleSave={toggleSave}
+                onSelectEntry={selectEntry}
+                onCloseSheet={() => setSheetOpen(false)}
+              />
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <QuizTab
+        active={activeTab === 'kuis'}
+        onOpenDetail={openEntryFromElsewhere}
+      />
+
+      <SavedTab
+        active={activeTab === 'tersimpan'}
+        savedIds={savedIds}
+        onOpenEntry={openEntryFromElsewhere}
+        onRemoveSaved={toggleSave}
+        onGoBrowse={() => switchTab('kamus')}
+      />
+
+      <GuideTab active={activeTab === 'panduan'} />
+
+      <AboutTab active={activeTab === 'tentang'} />
+      </div>
+
+      {/* Sticky footer untuk Desktop/Tablet (> 700px); di mobile disembunyikan & tampil di tab Tentang */}
+      <footer className="sticky-footer">
+        <div className="wrap sticky-footer-inner">
+          <p className="sticky-footer-text">
+            Sumber data: Kamus Samawa–Indonesia (Kantor Bahasa), diekstrak dari PDF hal.
+            17–169. Sebagian entri hasil ekstraksi otomatis masih mungkin mengandung sisa
+            kesalahan baca — gunakan sebagai bahan rujukan awal dan validasi.
+          </p>
+          <p className="sticky-footer-credit">
+            Web &amp; kurasi digital oleh <strong>Ardy</strong> ·{' '}
+            <a href="mailto:waliyulardy@gmail.com">waliyulardy@gmail.com</a>
+          </p>
+        </div>
+      </footer>
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
+      <nav className="bottom-nav" role="tablist" aria-label="Navigasi utama mobile">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'kamus' ? 'true' : 'false'}
+          onClick={() => switchTab('kamus')}
+        >
+          <TabIcon tab="kamus" />
+          <span>Leksikon</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'kuis' ? 'true' : 'false'}
+          onClick={() => switchTab('kuis')}
+        >
+          <TabIcon tab="kuis" />
+          <span>Kuis</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'tersimpan' ? 'true' : 'false'}
+          onClick={() => switchTab('tersimpan')}
+        >
+          <span className="bottom-nav-icwrap">
+            <TabIcon tab="tersimpan" />
+            {savedIds.length > 0 ? (
+              <span className="bottom-nav-badge">{savedIds.length}</span>
+            ) : null}
+          </span>
+          <span>Tersimpan</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'panduan' ? 'true' : 'false'}
+          onClick={() => switchTab('panduan')}
+        >
+          <TabIcon tab="panduan" />
+          <span>Fonologi</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'tentang' ? 'true' : 'false'}
+          onClick={() => switchTab('tentang')}
+        >
+          <TabIcon tab="tentang" />
+          <span>Tentang</span>
+        </button>
+      </nav>
+    </div>
+  );
+}
