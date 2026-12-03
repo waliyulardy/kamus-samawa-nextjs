@@ -32,6 +32,29 @@ const SPECIAL_CHARS = [
 ];
 const EMPTY_SUGGESTIONS = ['makan', 'rumah', 'orang', 'pergi', 'air', 'anak'];
 
+/** Keeps an animated popover/tray mounted during its CSS exit transition. */
+function useAnimatedPresence(open: boolean, exitMs = 170) {
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setClosing(false);
+      return;
+    }
+    if (!mounted) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, exitMs);
+    return () => window.clearTimeout(timer);
+  }, [open, mounted, exitMs]);
+
+  return { mounted, closing };
+}
+
 function getDailyEntry(): IndexedEntry {
   const d = new Date();
   const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -344,6 +367,8 @@ export function KamusApp() {
 
   const activeFilterCount = (letter ? 1 : 0) + (pos ? 1 : 0);
   const showCharTray = searchFocused || charTrayPinned;
+  const charTrayPresence = useAnimatedPresence(showCharTray, 150);
+  const filterDrawerPresence = useAnimatedPresence(filterDrawerOpen, 170);
   const showFilterChipStrip = activeFilterCount > 0 || Boolean(query);
 
   const resultTitle = query
@@ -745,8 +770,11 @@ export function KamusApp() {
               </div>
             </div>
 
-            {showCharTray ? (
-              <div className="charrow" aria-label="Karakter khusus Samawa">
+            {charTrayPresence.mounted ? (
+              <div
+                className={`charrow${charTrayPresence.closing ? ' is-closing' : ''}`}
+                aria-label="Karakter khusus Samawa"
+              >
                 <span>Karakter khusus:</span>
                 {SPECIAL_CHARS.map((item) => (
                   <button
@@ -821,8 +849,11 @@ export function KamusApp() {
               </div>
             ) : null}
 
-            {filterDrawerOpen ? (
-              <div className="filter-drawer" aria-label="Panel filter cepat">
+            {filterDrawerPresence.mounted ? (
+              <div
+                className={`filter-drawer${filterDrawerPresence.closing ? ' is-closing' : ''}`}
+                aria-label="Panel filter cepat"
+              >
                 <div className="filter-drawer-head">
                   <strong>Filter Abjad &amp; Kelas Kata</strong>
                   <button

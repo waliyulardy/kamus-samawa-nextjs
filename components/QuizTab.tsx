@@ -155,78 +155,80 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
           </div>
 
           <div className="quiz-card">
-            <div className="quiz-kicker">
-              {dir === 'smw' ? 'Apa arti kata Samawa ini?' : 'Apa kata Samawanya?'}
-            </div>
-            <div className="quiz-q">
-              {answer ? (dir === 'smw' ? answer.lemma : shortDef(answer)) : '—'}
-            </div>
-            <div className="quiz-sub">
-              {answer
-                ? dir === 'smw'
-                  ? `${answer.syllables ?? ''} · ${posFull(answer.pos)}`
-                  : `kelas kata: ${posFull(answer.pos)}`
-                : ''}
-            </div>
+            <div key={round} className="quiz-stage">
+              <div className="quiz-kicker">
+                {dir === 'smw' ? 'Apa arti kata Samawa ini?' : 'Apa kata Samawanya?'}
+              </div>
+              <div className="quiz-q">
+                {answer ? (dir === 'smw' ? answer.lemma : shortDef(answer)) : '—'}
+              </div>
+              <div className="quiz-sub">
+                {answer
+                  ? dir === 'smw'
+                    ? `${answer.syllables ?? ''} · ${posFull(answer.pos)}`
+                    : `kelas kata: ${posFull(answer.pos)}`
+                  : ''}
+              </div>
 
-            <div className="quiz-options">
-              {current?.options.map((opt) => {
-                const label = dir === 'smw' ? shortDef(opt) : opt.lemma;
-                let cls = 'quiz-opt';
-                if (answered && answer) {
-                  if (opt.id === answer.id) cls += ' correct';
-                  else if (opt.id === pickedId) cls += ' wrong';
-                }
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={cls}
-                    disabled={answered}
-                    onClick={() => handleAnswer(opt.id)}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+              <div className="quiz-options">
+                {current?.options.map((opt) => {
+                  const label = dir === 'smw' ? shortDef(opt) : opt.lemma;
+                  let cls = 'quiz-opt';
+                  if (answered && answer) {
+                    if (opt.id === answer.id) cls += ' correct';
+                    else if (opt.id === pickedId) cls += ' wrong';
+                  }
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={cls}
+                      disabled={answered}
+                      onClick={() => handleAnswer(opt.id)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className={`quiz-feedback${answered && answer ? ' show' : ''}`}>
-              {answered && answer ? (
-                <>
-                  <span className={`verdict ${isOk ? 'ok' : 'no'}`}>
-                    {isOk ? 'Benar!' : 'Kurang tepat.'}
-                  </span>{' '}
-                  <strong>{answer.lemma}</strong> ({answer.syllables ?? ''}) ·{' '}
-                  {posShort(answer.pos)} — {answer.definition}
-                  {answer.example_samawa ? (
-                    <>
-                      <br />
-                      <i>“{answer.example_samawa}”</i>
-                      {answer.example_id ? ` — ${answer.example_id}` : ''}
-                    </>
-                  ) : null}
-                  <br />
-                  <button
-                    type="button"
-                    className="linklike"
-                    onClick={() => onOpenDetail(answer.id)}
-                  >
-                    Lihat detail kata ini
-                  </button>
-                </>
+              <div className={`quiz-feedback${answered && answer ? ' show' : ''}`}>
+                {answered && answer ? (
+                  <>
+                    <span className={`verdict ${isOk ? 'ok' : 'no'}`}>
+                      {isOk ? 'Benar!' : 'Kurang tepat.'}
+                    </span>{' '}
+                    <strong>{answer.lemma}</strong> ({answer.syllables ?? ''}) ·{' '}
+                    {posShort(answer.pos)} — {answer.definition}
+                    {answer.example_samawa ? (
+                      <>
+                        <br />
+                        <i>“{answer.example_samawa}”</i>
+                        {answer.example_id ? ` — ${answer.example_id}` : ''}
+                      </>
+                    ) : null}
+                    <br />
+                    <button
+                      type="button"
+                      className="linklike"
+                      onClick={() => onOpenDetail(answer.id)}
+                    >
+                      Lihat detail kata ini
+                    </button>
+                  </>
+                ) : null}
+              </div>
+
+              {answered ? (
+                <button
+                  type="button"
+                  className="loadmore quiz-next"
+                  onClick={() => startRound(dir)}
+                >
+                  Soal berikutnya
+                </button>
               ) : null}
             </div>
-
-            {answered ? (
-              <button
-                type="button"
-                className="loadmore quiz-next"
-                onClick={() => startRound(dir)}
-              >
-                Soal berikutnya
-              </button>
-            ) : null}
           </div>
 
           <p className="quiz-note">
