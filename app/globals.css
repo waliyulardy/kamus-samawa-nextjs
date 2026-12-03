@@ -27,6 +27,12 @@
   --shadow-lg: 0 24px 60px -24px rgba(28, 25, 23, .35);
   --radius: 16px;
   --radius-sm: 10px;
+  --motif-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='0.9'%3E%3Cpath d='M28 2 L54 28 L28 54 L2 28 Z' stroke-opacity='0.65'/%3E%3Cpath d='M28 15 Q32.5 23.5 41 28 Q32.5 32.5 28 41 Q23.5 32.5 15 28 Q23.5 23.5 28 15 Z' stroke-opacity='0.85'/%3E%3Ccircle cx='28' cy='28' r='2.2' fill='%23000' stroke='none'/%3E%3Cpath d='M0 0 L6 0 L0 6 Z M56 0 L50 0 L56 6 Z M0 56 L6 56 L0 50 Z M56 56 L50 56 L56 50 Z' fill='%23000' fill-opacity='0.45' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 12 L148 80 L80 148 L12 80 Z' stroke-opacity='0.55'/%3E%3Cpath d='M80 24 L136 80 L80 136 L24 80 Z' stroke-opacity='0.35' stroke-dasharray='3 4'/%3E%3Cpath d='M80 28 C94 20 112 22 118 34 C122 42 114 48 107 44 C102 41 104 35 109 36'/%3E%3Cpath d='M132 80 C140 94 138 112 126 118 C118 122 112 114 116 107 C119 102 125 104 124 109'/%3E%3Cpath d='M80 132 C66 140 48 138 42 126 C38 118 46 112 53 116 C58 119 56 125 51 124'/%3E%3Cpath d='M28 80 C20 66 22 48 34 42 C42 38 48 46 44 53 C41 58 35 56 36 51'/%3E%3Cpath d='M80 42 Q89 65 118 80 Q89 95 80 118 Q71 95 42 80 Q71 65 80 42 Z' stroke-opacity='0.9'/%3E%3Cpath d='M54 54 Q76 66 80 80 Q66 76 54 54 Z M106 54 Q94 76 80 80 Q84 66 106 54 Z M106 106 Q84 94 80 80 Q94 84 106 106 Z M54 106 Q66 84 80 80 Q76 94 54 106 Z' stroke-opacity='0.7'/%3E%3Ccircle cx='80' cy='80' r='5.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='80' cy='80' r='11' stroke-opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-rebong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 6 L6 1 L12 6 L18 1 L24 6 Z' fill='%23000' fill-opacity='0.65'/%3E%3Ccircle cx='12' cy='1.6' r='1' fill='%23000'/%3E%3C/svg%3E");
+  --motif-lattice-op: 0.036;
+  --motif-rosette-op: 0.085;
+  --motif-rebong-op: 0.24;
 }
 
 :root[data-theme="light"] {
@@ -60,6 +66,9 @@
   --bad-soft: #33161a;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -18px rgba(0, 0, 0, .6);
   --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, .7);
+  --motif-lattice-op: 0.048;
+  --motif-rosette-op: 0.11;
+  --motif-rebong-op: 0.28;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -89,6 +98,9 @@
     --bad-soft: #33161a;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -18px rgba(0, 0, 0, .6);
     --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, .7);
+    --motif-lattice-op: 0.048;
+    --motif-rosette-op: 0.11;
+    --motif-rebong-op: 0.28;
   }
 }
 
@@ -97,16 +109,33 @@
 }
 
 html {
-  scroll-behavior: smooth
+  scroll-behavior: smooth;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--accent);
+  opacity: var(--motif-lattice-op);
+  -webkit-mask-image: var(--motif-lattice);
+  mask-image: var(--motif-lattice);
+  -webkit-mask-size: 56px 56px;
+  mask-size: 56px 56px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
 }
 
 a {
@@ -612,15 +641,74 @@ button {
 }
 
 .spotlight {
+  position: relative;
   margin-top: 18px;
-  background: var(--bg-elev);
+  background: linear-gradient(135deg, var(--bg-elev) 0%, color-mix(in srgb, var(--accent-soft) 38%, var(--bg-elev)) 100%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 20px 20px 18px;
   display: flex;
   gap: 18px;
   align-items: flex-start;
   box-shadow: var(--shadow);
+}
+
+.spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+.spotlight::before,
+.quiz-card::before,
+.detail-head::before,
+.word-card .detail-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background-color: var(--accent);
+  opacity: var(--motif-rebong-op);
+  -webkit-mask-image: var(--motif-rebong);
+  mask-image: var(--motif-rebong);
+  -webkit-mask-size: 24px 5px;
+  mask-size: 24px 5px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+.spotlight::after,
+.quiz-card::after,
+.detail-head::after,
+.about-panel::after,
+.empty::after,
+.sound-card::after,
+.card.selected::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--accent);
+  opacity: var(--motif-rosette-op);
+  -webkit-mask-image: var(--motif-rosette);
+  mask-image: var(--motif-rosette);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.spotlight::after {
+  inset: 0;
+  border-radius: var(--radius);
+  -webkit-mask-position: right -28px top -28px;
+  mask-position: right -28px top -28px;
+  -webkit-mask-size: 156px 156px;
+  mask-size: 156px 156px;
 }
 
 .spotlight-badge {
@@ -1528,8 +1616,23 @@ button {
 }
 
 .card.selected {
+  position: relative;
+  overflow: hidden;
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), var(--shadow)
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+}
+
+.card.selected > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card.selected::after {
+  right: -22px;
+  bottom: -22px;
+  width: 108px;
+  height: 108px;
+  opacity: calc(var(--motif-rosette-op) * 0.72);
 }
 
 .card-top {
@@ -1633,11 +1736,26 @@ mark {
 }
 
 .empty {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-elev);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
   padding: 34px 24px;
   text-align: center;
+}
+
+.empty > * {
+  position: relative;
+  z-index: 1;
+}
+
+.empty::after {
+  top: -26px;
+  right: -26px;
+  width: 136px;
+  height: 136px;
+  opacity: calc(var(--motif-rosette-op) * 0.85);
 }
 
 .empty h3 {
@@ -1697,7 +1815,21 @@ mark {
 }
 
 .detail-head {
-  padding: 22px 22px 0
+  position: relative;
+  overflow: hidden;
+  padding: 24px 22px 0;
+}
+
+.detail-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+.detail-head::after {
+  top: -32px;
+  right: -30px;
+  width: 152px;
+  height: 152px;
 }
 
 .detail-kicker {
@@ -2308,12 +2440,25 @@ mark {
 }
 
 .quiz-card {
-  background: var(--bg-elev);
+  position: relative;
+  background: linear-gradient(155deg, var(--bg-elev) 0%, color-mix(in srgb, var(--accent-soft) 28%, var(--bg-elev)) 100%);
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow);
-  padding: 20px 22px;
-  overflow: hidden
+  padding: 22px 22px 20px;
+  overflow: hidden;
+}
+
+.quiz-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.quiz-card::after {
+  top: -34px;
+  right: -34px;
+  width: 164px;
+  height: 164px;
 }
 
 .quiz-stage {
@@ -2753,10 +2898,25 @@ mark {
 }
 
 .sound-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 15px 16px
+  padding: 15px 16px;
+}
+
+.sound-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sound-card::after {
+  top: -16px;
+  right: -16px;
+  width: 80px;
+  height: 80px;
+  opacity: calc(var(--motif-rosette-op) * 0.78);
 }
 
 .sound-char {
@@ -2846,11 +3006,26 @@ mark {
 }
 
 .about-panel {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-elev);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 22px;
   box-shadow: var(--shadow);
+}
+
+.about-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.about-panel::after {
+  bottom: -34px;
+  right: -34px;
+  width: 152px;
+  height: 152px;
+  opacity: calc(var(--motif-rosette-op) * 0.8);
 }
 
 .about-panel h3 {
