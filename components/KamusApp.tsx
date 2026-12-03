@@ -32,27 +32,36 @@ const SPECIAL_CHARS = [
 ];
 const EMPTY_SUGGESTIONS = ['makan', 'rumah', 'orang', 'pergi', 'air', 'anak'];
 
-/** Keeps an animated popover/tray mounted during its CSS exit transition. */
-function useAnimatedPresence(open: boolean, exitMs = 170) {
+/** Keeps a collapsible panel mounted through its smooth CSS open/close transitions. */
+function useAnimatedPresence(open: boolean, exitMs = 210) {
   const [mounted, setMounted] = useState(open);
-  const [closing, setClosing] = useState(false);
+  const [active, setActive] = useState(open);
+  const [settled, setSettled] = useState(open);
 
   useEffect(() => {
     if (open) {
       setMounted(true);
-      setClosing(false);
-      return;
+      setActive(false);
+      setSettled(false);
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setActive(true));
+      });
+      const settleTimer = window.setTimeout(() => setSettled(true), 240);
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+        window.clearTimeout(settleTimer);
+      };
     }
     if (!mounted) return;
-    setClosing(true);
-    const timer = window.setTimeout(() => {
-      setMounted(false);
-      setClosing(false);
-    }, exitMs);
-    return () => window.clearTimeout(timer);
+    setSettled(false);
+    setActive(false);
+    const exitTimer = window.setTimeout(() => setMounted(false), exitMs);
+    return () => window.clearTimeout(exitTimer);
   }, [open, mounted, exitMs]);
 
-  return { mounted, closing };
+  return { mounted, active, settled };
 }
 
 function getDailyEntry(): IndexedEntry {
@@ -367,9 +376,10 @@ export function KamusApp() {
 
   const activeFilterCount = (letter ? 1 : 0) + (pos ? 1 : 0);
   const showCharTray = searchFocused || charTrayPinned;
-  const charTrayPresence = useAnimatedPresence(showCharTray, 150);
-  const filterDrawerPresence = useAnimatedPresence(filterDrawerOpen, 170);
+  const charTrayPresence = useAnimatedPresence(showCharTray, 200);
+  const filterDrawerPresence = useAnimatedPresence(filterDrawerOpen, 220);
   const showFilterChipStrip = activeFilterCount > 0 || Boolean(query);
+  const resultsAnimKey = `${mode}|${letter}|${pos}|${query}`;
 
   const resultTitle = query
     ? `Hasil untuk “${query}”`
@@ -772,24 +782,27 @@ export function KamusApp() {
 
             {charTrayPresence.mounted ? (
               <div
-                className={`charrow${charTrayPresence.closing ? ' is-closing' : ''}`}
-                aria-label="Karakter khusus Samawa"
+                className={`charrow-wrap${charTrayPresence.active ? ' is-open' : ' is-closing'}${charTrayPresence.settled ? ' is-settled' : ''}`}
               >
-                <span>Karakter khusus:</span>
-                {SPECIAL_CHARS.map((item) => (
-                  <button
-                    key={item.ch}
-                    type="button"
-                    data-tip={item.title}
-                    data-tip-pos="top"
-                    aria-label={item.title}
-                    onMouseDown={(ev) => ev.preventDefault()}
-                    onClick={() => handleInsertChar(item.ch)}
-                  >
-                    {item.ch}
-                  </button>
-                ))}
-                <span className="charrow-note">pencarian tidak peka aksen (balé = bale)</span>
+                <div className="charrow-inner">
+                  <div className="charrow" aria-label="Karakter khusus Samawa">
+                    <span>Karakter khusus:</span>
+                    {SPECIAL_CHARS.map((item) => (
+                      <button
+                        key={item.ch}
+                        type="button"
+                        data-tip={item.title}
+                        data-tip-pos="top"
+                        aria-label={item.title}
+                        onMouseDown={(ev) => ev.preventDefault()}
+                        onClick={() => handleInsertChar(item.ch)}
+                      >
+                        {item.ch}
+                      </button>
+                    ))}
+                    <span className="charrow-note">pencarian tidak peka aksen (balé = bale)</span>
+                  </div>
+                </div>
               </div>
             ) : null}
 
@@ -851,20 +864,23 @@ export function KamusApp() {
 
             {filterDrawerPresence.mounted ? (
               <div
-                className={`filter-drawer${filterDrawerPresence.closing ? ' is-closing' : ''}`}
-                aria-label="Panel filter cepat"
+                className={`filter-drawer-wrap${filterDrawerPresence.active ? ' is-open' : ' is-closing'}`}
               >
-                <div className="filter-drawer-head">
-                  <strong>Filter Abjad &amp; Kelas Kata</strong>
-                  <button
-                    type="button"
-                    className="filter-drawer-close"
-                    onClick={() => setFilterDrawerOpen(false)}
-                  >
-                    Selesai
-                  </button>
+                <div className="filter-drawer-inner">
+                  <div className="filter-drawer" aria-label="Panel filter cepat">
+                    <div className="filter-drawer-head">
+                      <strong>Filter Abjad &amp; Kelas Kata</strong>
+                      <button
+                        type="button"
+                        className="filter-drawer-close"
+                        onClick={() => setFilterDrawerOpen(false)}
+                      >
+                        Selesai
+                      </button>
+                    </div>
+                    {renderFilterControls()}
+                  </div>
                 </div>
-                {renderFilterControls()}
               </div>
             ) : null}
           </div>
@@ -872,7 +888,7 @@ export function KamusApp() {
 
         <main className="main">
           <div className="wrap">
-            <div className="result-head">
+            <div key={resultsAnimKey} className="result-head results-stage">
               <h2>{resultTitle}</h2>
               <span className="count">
                 {results.length.toLocaleString('id-ID')} kata
@@ -883,7 +899,7 @@ export function KamusApp() {
             </div>
 
             <div className="layout">
-              <div>
+              <div key={resultsAnimKey} className="results-stage">
                 {results.length === 0 ? (
                   <div className="empty">
                     <h3>Tidak ada kata yang cocok</h3>
