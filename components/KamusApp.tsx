@@ -166,6 +166,7 @@ export function KamusApp() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [charTrayPinned, setCharTrayPinned] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [kbOpen, setKbOpen] = useState(false);
 
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
@@ -236,15 +237,46 @@ export function KamusApp() {
     [selectedId],
   );
 
-  // Lock body scroll when mobile detail sheet is open
+  // Lock body + root scroll when mobile detail sheet is open
   useEffect(() => {
     if (!sheetOpen) return;
-    const prev = document.body.style.overflow;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
     };
   }, [sheetOpen]);
+
+  // Track mobile virtual keyboard state & live visualViewport height (--vvh)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const root = document.documentElement;
+    let maxHeight = window.visualViewport?.height ?? window.innerHeight;
+
+    const updateViewport = () => {
+      const vvHeight = window.visualViewport?.height ?? window.innerHeight;
+      if (vvHeight > maxHeight || !searchFocused) {
+        maxHeight = Math.max(maxHeight, vvHeight);
+      }
+      root.style.setProperty('--vvh', `${Math.round(vvHeight)}px`);
+      const isNarrow = window.innerWidth <= 700;
+      const shrunkByKb = maxHeight - vvHeight > 120;
+      setKbOpen(isNarrow && (searchFocused || shrunkByKb));
+    };
+
+    updateViewport();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updateViewport);
+    window.addEventListener('resize', updateViewport);
+    return () => {
+      vv?.removeEventListener('resize', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+      root.style.removeProperty('--vvh');
+    };
+  }, [searchFocused]);
 
   // Close filter drawer when clicking outside dock
   useEffect(() => {
@@ -295,6 +327,7 @@ export function KamusApp() {
     if (!indexedEntries[id]) return;
     setSelectedId(id);
     if (openSheetOnMobile && typeof window !== 'undefined' && window.innerWidth <= 900) {
+      searchInputRef.current?.blur();
       setSheetOpen(true);
     }
   }, []);
@@ -332,6 +365,9 @@ export function KamusApp() {
     ev.preventDefault();
     setQuery(inputQuery);
     setShown(PAGE_SIZE);
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      searchInputRef.current?.blur();
+    }
     const immediate = filterAndScoreEntries({
       query: inputQuery,
       mode,
@@ -441,21 +477,27 @@ export function KamusApp() {
   const scrollDockToTop = useCallback(() => {
     const dock = dockRef.current;
     if (!dock || typeof window === 'undefined') return;
-    const topbarHeight =
-      topbarRef.current?.getBoundingClientRect().height ??
-      (window.innerWidth <= 700 ? 48 : 58);
-    const rect = dock.getBoundingClientRect();
-    if (rect.top > topbarHeight + 2) {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-        top: window.scrollY + rect.top - topbarHeight,
-        behavior: prefersReduced ? 'auto' : 'smooth',
-      });
+    const alignDock = () => {
+      const topbarHeight =
+        topbarRef.current?.getBoundingClientRect().height ??
+        (window.innerWidth <= 700 ? 48 : 58);
+      const rect = dock.getBoundingClientRect();
+      if (rect.top > topbarHeight + 2) {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+          top: window.scrollY + rect.top - topbarHeight,
+          behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+      }
+    };
+    alignDock();
+    if (window.innerWidth <= 700) {
+      window.setTimeout(alignDock, 260);
     }
   }, []);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${kbOpen ? ' kb-open' : ''}`}>
       {/* Sticky Top App Bar: selalu ada di semua tab */}
       <header className="topbar" ref={topbarRef}>
         <div className="wrap topbar-inner">
@@ -595,9 +637,11 @@ export function KamusApp() {
               </span>
               <div className="spotlight-body">
                 <div className="spotlight-word">
-                  {spotlight.entry.lemma}
+                  {spotlight.entry.lemma}{' '}
                   <span>
-                    {spotlight.entry.syllables} · {posShort(spotlight.entry.pos)}
+                    {[spotlight.entry.syllables, posShort(spotlight.entry.pos)]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </div>
                 <div className="spotlight-def">{spotlight.entry.definition}</div>
@@ -670,6 +714,7 @@ export function KamusApp() {
                   ref={searchInputRef}
                   id="q"
                   type="search"
+                  enterKeyHint="search"
                   autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
@@ -698,6 +743,7 @@ export function KamusApp() {
                 <button
                   type="button"
                   className={`clear-btn${inputQuery ? ' show' : ''}`}
+                  onMouseDown={(ev) => ev.preventDefault()}
                   onClick={handleClearSearch}
                   data-tip="Hapus pencarian"
                   data-tip-align="end"
@@ -760,7 +806,12 @@ export function KamusApp() {
                   aria-expanded={filterDrawerOpen ? 'true' : 'false'}
                   data-tip="Filter abjad & kelas kata"
                   data-tip-align="end"
-                  onClick={() => setFilterDrawerOpen((prev) => !prev)}
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+                      searchInputRef.current?.blur();
+                    }
+                    setFilterDrawerOpen((prev) => !prev);
+                  }}
                 >
                   <svg
                     viewBox="0 0 24 24"
