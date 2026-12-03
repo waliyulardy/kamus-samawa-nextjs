@@ -35,12 +35,6 @@ export const metadata: Metadata = {
   title: 'Kamus Samawa — Indonesia',
   description:
     'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
-  applicationName: 'Kamus Samawa',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'Kamus Samawa',
-  },
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -104,6 +98,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="application-name" content="Kamus Samawa" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Kamus Samawa" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kamus-samawa-v3';
+const CACHE_NAME = 'kamus-samawa-v4';
 const IS_LOCALHOST =
   self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
