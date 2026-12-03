@@ -34,7 +34,7 @@ const urls = [
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemapp.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 
-const robotsTxt = `User-agent: *\nAllow: /\n\nHost: ${SITE_URL}\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
 
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt, 'utf8');
