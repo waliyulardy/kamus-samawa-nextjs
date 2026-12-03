@@ -1,4 +1,6 @@
-const CACHE_NAME = 'kamus-samawa-v2';
+const CACHE_NAME = 'kamus-samawa-v3';
+const IS_LOCALHOST =
+  self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
 const PRECACHE_URLS = [
   '/',
@@ -44,8 +46,24 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/_next/webpack-hmr')) return;
 
-  // Immutable hashed static assets: Cache-First
+  // Static Next.js assets:
+  // - On localhost (next dev / preview): Network-First so unhashed dev chunks never mismatch fresh SSR HTML, with offline cache fallback.
+  // - In production: Cache-First for immutable hashed /_next/static/ assets.
   if (url.pathname.startsWith('/_next/static/')) {
+    if (IS_LOCALHOST) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => caches.match(request)),
+      );
+      return;
+    }
     event.respondWith(
       caches.match(request).then(
         (cached) =>
