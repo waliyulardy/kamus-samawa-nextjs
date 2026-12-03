@@ -197,19 +197,29 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
               <div className={`quiz-feedback${answered && answer ? ' show' : ''}`}>
                 {answered && answer ? (
                   <>
-                    <span className={`verdict ${isOk ? 'ok' : 'no'}`}>
-                      {isOk ? 'Benar!' : 'Kurang tepat.'}
-                    </span>{' '}
-                    <strong>{answer.lemma}</strong> ({answer.syllables ?? ''}) ·{' '}
-                    {posShort(answer.pos)} — {answer.definition}
+                    <div className="quiz-feedback-bar">
+                      <span className={`verdict ${isOk ? 'ok' : 'no'}`}>
+                        {isOk ? 'Benar!' : 'Kurang tepat.'}
+                      </span>
+                      <button
+                        type="button"
+                        className="loadmore quiz-next"
+                        onClick={() => startRound(dir)}
+                      >
+                        Soal berikutnya →
+                      </button>
+                    </div>
+                    <div className="quiz-fb-main">
+                      <strong>{answer.lemma}</strong>
+                      {answer.syllables ? ` (${answer.syllables})` : ''} ·{' '}
+                      {posShort(answer.pos)} — {answer.definition}
+                    </div>
                     {answer.example_samawa ? (
-                      <>
-                        <br />
+                      <div className="quiz-fb-ex">
                         <i>“{answer.example_samawa}”</i>
                         {answer.example_id ? ` — ${answer.example_id}` : ''}
-                      </>
+                      </div>
                     ) : null}
-                    <br />
                     <button
                       type="button"
                       className="linklike"
@@ -220,16 +230,6 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
                   </>
                 ) : null}
               </div>
-
-              {answered ? (
-                <button
-                  type="button"
-                  className="loadmore quiz-next"
-                  onClick={() => startRound(dir)}
-                >
-                  Soal berikutnya
-                </button>
-              ) : null}
             </div>
           </div>
 

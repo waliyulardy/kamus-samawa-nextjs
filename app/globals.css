@@ -2024,12 +2024,12 @@ mark {
 }
 
 .pane-pad {
-  padding: 26px 0 56px
+  padding: 20px 0 44px
 }
 
 .pane-head h2 {
   font-family: var(--font-serif), "Newsreader", serif;
-  font-size: clamp(24px, 5vw, 28px);
+  font-size: clamp(22px, 5vw, 28px);
   font-weight: 600;
   margin: 0 0 6px
 }
@@ -2044,7 +2044,16 @@ mark {
 
 @media (max-width:700px) {
   .pane-pad {
-    padding: 18px 0 40px
+    padding: 12px 0 24px
+  }
+
+  .pane-head h2 {
+    margin-bottom: 4px
+  }
+
+  .pane-head p {
+    font-size: 13.5px;
+    line-height: 1.5
   }
 }
 
@@ -2264,13 +2273,17 @@ mark {
   margin: 0 auto
 }
 
+#pane-kuis.pane-pad {
+  padding: 18px 0 36px
+}
+
 .quiz-top {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin: 18px 0 14px
+  margin: 12px 0 12px
 }
 
 .quiz-stats {
@@ -2299,7 +2312,7 @@ mark {
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow);
-  padding: 26px;
+  padding: 20px 22px;
   overflow: hidden
 }
 
@@ -2320,11 +2333,24 @@ mark {
 }
 
 @media (max-width:700px) {
+  #pane-kuis.pane-pad {
+    padding: 8px 0 18px
+  }
+
+  .quiz-wrap .pane-head h2 {
+    font-size: 19px;
+    margin: 0
+  }
+
+  .quiz-wrap .pane-head p {
+    display: none
+  }
+
   .quiz-top {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    margin: 14px 0 12px
+    gap: 5px;
+    margin: 6px 0 8px
   }
 
   .quiz-top .seg {
@@ -2335,8 +2361,8 @@ mark {
   .quiz-top .seg button {
     flex: 1 1 0;
     text-align: center;
-    padding: 7px 8px;
-    font-size: 12.5px
+    padding: 5px 8px;
+    font-size: 12px
   }
 
   .quiz-stats {
@@ -2348,24 +2374,83 @@ mark {
 
   .quiz-stats span {
     text-align: center;
-    padding: 6px 8px;
-    font-size: 12px
+    padding: 4px 6px;
+    font-size: 11.5px
   }
 
   .quiz-stats b {
-    font-size: 15px
+    font-size: 13.5px
+  }
+
+  .quiz-card {
+    padding: 11px 12px;
+    border-radius: 15px
+  }
+
+  .quiz-kicker {
+    font-size: 10px
+  }
+
+  .quiz-q {
+    font-size: clamp(20px, 5.4vw, 25px);
+    margin-top: 3px;
+    line-height: 1.12
+  }
+
+  .quiz-sub {
+    font-size: 12.5px;
+    margin-top: 2px;
+    line-height: 1.3
+  }
+
+  .quiz-options {
+    gap: 5px;
+    margin-top: 8px
+  }
+
+  .quiz-opt {
+    padding: 7px 11px;
+    font-size: 13px;
+    line-height: 1.3;
+    border-radius: 10px
+  }
+
+  .quiz-feedback {
+    margin-top: 8px;
+    padding-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.42
+  }
+
+  .quiz-feedback-bar {
+    margin-bottom: 6px
+  }
+
+  .quiz-feedback .verdict {
+    font-size: 14px
+  }
+
+  .quiz-next {
+    padding: 6px 13px;
+    font-size: 12.5px
+  }
+
+  .quiz-fb-ex {
+    margin-top: 3px
+  }
+
+  .quiz-feedback .linklike {
+    margin-top: 4px;
+    display: inline-block;
+    font-size: 12.5px
+  }
+
+  .quiz-note {
+    display: none
   }
 }
 
 @media (max-width:600px) {
-  .quiz-card {
-    padding: 18px;
-    border-radius: 16px
-  }
-
-  .quiz-next {
-    width: 100%
-  }
 
   .detail-actions button,
   .detail-actions a {
@@ -2384,26 +2469,26 @@ mark {
 
 .quiz-q {
   font-family: var(--font-serif), "Newsreader", serif;
-  font-size: clamp(26px, 5vw, 40px);
+  font-size: clamp(24px, 4.5vw, 36px);
   font-weight: 700;
   line-height: 1.12;
-  margin-top: 10px;
+  margin-top: 6px;
   word-break: break-word
 }
 
 .quiz-sub {
-  margin-top: 6px;
+  margin-top: 4px;
   font-family: var(--font-serif), "Newsreader", serif;
   font-style: italic;
   color: var(--ink-3);
-  font-size: 16.5px;
-  line-height: 1.5
+  font-size: 15.5px;
+  line-height: 1.45
 }
 
 .quiz-options {
   display: grid;
-  gap: 10px;
-  margin-top: 22px
+  gap: 8px;
+  margin-top: 16px
 }
 
 .quiz-opt {
@@ -2411,11 +2496,11 @@ mark {
   border: 1.5px solid var(--line-strong);
   background: var(--bg);
   border-radius: 12px;
-  padding: 13px 15px;
-  font-size: 15.5px;
+  padding: 11px 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  line-height: 1.45;
+  line-height: 1.4;
   transition: border-color .16s ease, background-color .18s ease, transform .12s ease;
   animation: quizOptIn .22s cubic-bezier(.22, 1, .36, 1) both;
 }
