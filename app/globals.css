@@ -116,10 +116,12 @@ button{font:inherit;cursor:pointer}
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
 }
 .topbar-brand{
+  display:inline-flex;align-items:center;gap:9px;
   border:0;background:transparent;padding:4px 0;color:var(--ink);
   font-family:var(--font-serif),"Newsreader",Georgia,serif;font-weight:700;font-size:21px;
   letter-spacing:-.01em;white-space:nowrap;flex:none;
 }
+.topbar-logo{width:26px;height:26px;flex:none;border-radius:7px;display:block}
 .topbar-brand em{font-style:italic;color:var(--accent);font-weight:600}
 .topbar-tabs{
   display:flex;align-items:center;gap:4px;background:var(--bg-soft);
@@ -179,7 +181,8 @@ button{font:inherit;cursor:pointer}
 }
 @media (max-width:1020px) and (min-width:701px){
   .tab-long{display:none}
-  .topbar-brand{font-size:18px}
+  .topbar-brand{font-size:18px;gap:7px}
+  .topbar-logo{width:23px;height:23px}
   .topbar-tabs button{font-size:12.5px;padding:6px 8px;gap:5px}
   .topbar-tabs button svg{width:14px;height:14px}
 }
@@ -191,7 +194,8 @@ button{font:inherit;cursor:pointer}
 }
 @media (max-width:700px){
   .topbar{height:48px}
-  .topbar-brand{font-size:19px}
+  .topbar-brand{font-size:19px;gap:8px}
+  .topbar-logo{width:24px;height:24px}
   .topbar-tabs{display:none}
   .topbar-mobile-pill{display:inline-flex;align-items:center}
   .topbar-right{gap:6px}
@@ -205,7 +209,8 @@ button{font:inherit;cursor:pointer}
   .install-btn-label{display:none}
 }
 @media (max-width:380px){
-  .topbar-brand{font-size:17px}
+  .topbar-brand{font-size:17px;gap:6px}
+  .topbar-logo{width:21px;height:21px;border-radius:6px}
   .topbar-mobile-pill{font-size:11px;padding:3px 8px}
 }
 
