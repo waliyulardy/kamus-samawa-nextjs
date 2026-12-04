@@ -17,8 +17,10 @@
         "dev": "next dev",
         "generate:seo": "node scripts/generate-seo.mjs",
         "lint": "next lint",
+        "postbuild": "node scripts/generate-sw.mjs",
         "prebuild": "node scripts/generate-seo.mjs",
-        "start": "next start"
+        "start": "next start",
+        "test": "node --test tests/*.test.mjs"
     },
     "version": "0.1.0",
     "packageManager": "yarn@1.22.22",

@@ -1,8 +1,10 @@
-const CACHE_NAME = 'kamus-samawa-v4';
+const CACHE_NAME = 'kamus-samawa-dev';
+const PAGE_CACHE_NAME = `${CACHE_NAME}-pages`;
+const MAX_PAGE_CACHE_ENTRIES = 60;
 const IS_LOCALHOST =
   self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
-const PRECACHE_URLS = [
+const CORE_PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
   '/icon-192.png',
@@ -11,6 +13,19 @@ const PRECACHE_URLS = [
   '/apple-touch-icon.png',
   '/icon.svg',
 ];
+
+// Populated automatically in out/sw.js during `postbuild` (scripts/generate-sw.mjs)
+// so the home app (JS chunks + CSS) works offline from the very first visit.
+const BUILD_PRECACHE_URLS = [];
+const PRECACHE_URLS = [...CORE_PRECACHE_URLS, ...BUILD_PRECACHE_URLS];
+
+async function trimCache(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const excess = keys.length - maxEntries;
+  await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,13 +39,14 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([CACHE_NAME, PAGE_CACHE_NAME]);
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => !keep.has(key))
             .map((key) => caches.delete(key)),
         ),
       )
@@ -80,14 +96,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML page navigations: Network-First with offline fallback to cached page or /
+  // HTML page navigations: Network-First with bounded cache for /kata/* pages
+  // and offline fallback to cached page or /.
   if (request.mode === 'navigate') {
+    const isHome = url.pathname === '/' || url.pathname === '/index.html';
+    const targetCache = isHome ? CACHE_NAME : PAGE_CACHE_NAME;
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            caches.open(targetCache).then(async (cache) => {
+              await cache.put(request, copy);
+              if (!isHome) {
+                await trimCache(PAGE_CACHE_NAME, MAX_PAGE_CACHE_ENTRIES);
+              }
+            });
           }
           return response;
         })
