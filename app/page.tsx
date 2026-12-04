@@ -1,5 +1,11 @@
 import { KamusApp } from '../components/KamusApp';
-import { SITE_URL, dictionaryStats } from '../lib/dictionary';
+import {
+  SITE_URL,
+  alphaCounts,
+  dictionaryStats,
+  indexedEntries,
+  posCounts,
+} from '../lib/dictionary';
 
 const homeJsonLd = {
   '@context': 'https://schema.org',
@@ -23,6 +29,8 @@ const homeJsonLd = {
   ],
 };
 
+const INITIAL_ENTRIES = indexedEntries.slice(0, 40);
+
 export default function Home() {
   return (
     <>
@@ -30,7 +38,12 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
-      <KamusApp />
+      <KamusApp
+        initialEntries={INITIAL_ENTRIES}
+        stats={dictionaryStats}
+        alphaCounts={alphaCounts}
+        posCounts={posCounts}
+      />
     </>
   );
 }

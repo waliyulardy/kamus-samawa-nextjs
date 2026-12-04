@@ -1,4 +1,4 @@
-import { highlightParts } from '../lib/dictionary';
+import { highlightParts } from '../lib/dictionary-core';
 
 type HighlightedTextProps = {
   text: string;

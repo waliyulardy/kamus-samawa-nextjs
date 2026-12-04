@@ -1,11 +1,13 @@
-import { dictionaryStats, posCounts, posFull } from '../lib/dictionary';
+import { type DictionaryStats, type PosCount, posFull } from '../lib/dictionary-core';
 import { SourceAttribution } from './SourceAttribution';
 
 type AboutTabProps = {
   active: boolean;
+  stats: DictionaryStats;
+  posCounts: PosCount[];
 };
 
-export function AboutTab({ active }: AboutTabProps) {
+export function AboutTab({ active, stats, posCounts }: AboutTabProps) {
   return (
     <section id="pane-tentang" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
@@ -23,7 +25,7 @@ export function AboutTab({ active }: AboutTabProps) {
             <p>
               Data kamus ini berasal dari ekstraksi <em>Kamus Samawa–Indonesia</em>{' '}
               terbitan Kantor Bahasa —{' '}
-              <strong>{dictionaryStats.entries.toLocaleString('id-ID')} lema</strong> dari
+              <strong>{stats.entries.toLocaleString('id-ID')} lema</strong> dari
               huruf A sampai Y, masing-masing dilengkapi suku kata, kelas kata, definisi,
               contoh pemakaian dalam bahasa Samawa beserta terjemahannya, dan kata turunan
               (sublema) bila ada.
@@ -37,17 +39,17 @@ export function AboutTab({ active }: AboutTabProps) {
 
             <div className="about-stats">
               <span className="stat">
-                <b>{dictionaryStats.entries.toLocaleString('id-ID')}</b> lema
+                <b>{stats.entries.toLocaleString('id-ID')}</b> lema
               </span>
               <span className="stat">
-                <b>{dictionaryStats.sublemmas.toLocaleString('id-ID')}</b> sublema
+                <b>{stats.sublemmas.toLocaleString('id-ID')}</b> sublema
               </span>
               <span className="stat">
-                <b>{dictionaryStats.withExample.toLocaleString('id-ID')}</b> bercontoh
+                <b>{stats.withExample.toLocaleString('id-ID')}</b> bercontoh
                 kalimat
               </span>
               <span className="stat">
-                <b>{dictionaryStats.withDialect.toLocaleString('id-ID')}</b> bervarian
+                <b>{stats.withDialect.toLocaleString('id-ID')}</b> bervarian
                 dialek
               </span>
             </div>

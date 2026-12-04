@@ -4,15 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   type IndexedEntry,
-  findSublemmaTarget,
+  findSublemmaInList,
   posFull,
   posShort,
   slugify,
   splitDefinition,
-} from '../lib/dictionary';
+} from '../lib/dictionary-core';
 
 type EntryDetailPanelProps = {
   entry: IndexedEntry | null;
+  entries: IndexedEntry[];
   sheetOpen: boolean;
   isSaved: boolean;
   onToggleSave: (id: number) => void;
@@ -22,6 +23,7 @@ type EntryDetailPanelProps = {
 
 export function EntryDetailPanel({
   entry,
+  entries,
   sheetOpen,
   isSaved,
   onToggleSave,
@@ -211,7 +213,7 @@ export function EntryDetailPanel({
               <p className="dlabel">Kata turunan ({sublemmas.length})</p>
               <div className="sublist">
                 {sublemmas.map((s, idx) => {
-                  const target = findSublemmaTarget(s.term);
+                  const target = findSublemmaInList(entries, s.term);
                   return (
                     <button
                       key={`${s.term}-${idx}`}

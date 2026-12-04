@@ -40,9 +40,15 @@ const precacheAssets = [
   ),
 ];
 
+const dataPath = path.join(outDir, 'data', 'kamus.json');
+const hashInput = [
+  ...precacheAssets,
+  fs.existsSync(dataPath) ? fs.readFileSync(dataPath, 'utf8') : '',
+].join('\n');
+
 const buildHash = crypto
   .createHash('sha256')
-  .update(precacheAssets.join('\n'))
+  .update(hashInput)
   .digest('hex')
   .slice(0, 8);
 

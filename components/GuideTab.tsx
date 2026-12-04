@@ -1,10 +1,11 @@
-import { posCounts, posFull } from '../lib/dictionary';
+import { type PosCount, posFull } from '../lib/dictionary-core';
 
 type GuideTabProps = {
   active: boolean;
+  posCounts: PosCount[];
 };
 
-export function GuideTab({ active }: GuideTabProps) {
+export function GuideTab({ active, posCounts }: GuideTabProps) {
   return (
     <section id="pane-panduan" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">

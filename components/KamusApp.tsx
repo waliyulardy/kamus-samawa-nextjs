@@ -1,17 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDictionaryCorpus } from '../hooks/useDictionaryCorpus';
 import {
+  type AlphaCount,
+  type DictionaryStats,
   type IndexedEntry,
+  type PosCount,
   type SearchMode,
-  alphaCounts,
-  dictionaryStats,
-  filterAndScoreEntries,
-  getEntryBySlug,
-  indexedEntries,
-  posCounts,
+  filterAndScoreFromList,
+  getDailyEntryFromList,
   posShort,
-} from '../lib/dictionary';
+} from '../lib/dictionary-core';
 import { AboutTab } from './AboutTab';
 import { EntryDetailPanel } from './EntryDetailPanel';
 import { GuideTab } from './GuideTab';
@@ -35,8 +35,6 @@ const HASH_TAB_ALIAS: Record<string, TabKey> = {
   tentang: 'tentang',
 };
 const VALID_MODES = new Set<SearchMode>(['all', 'samawa', 'indo']);
-const VALID_LETTERS = new Set(alphaCounts.map((a) => a.letter));
-const VALID_POS = new Set(posCounts.map((p) => p.pos));
 
 const PAGE_SIZE = 40;
 // Saved words are persisted by slug (stable across data corrections/reordering).
@@ -84,11 +82,12 @@ function useAnimatedPresence(open: boolean, exitMs = 210) {
   return { mounted: rendered, active: open && active, settled: open && settled };
 }
 
-function getDailyEntry(): IndexedEntry {
-  const d = new Date();
-  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  return indexedEntries[seed % indexedEntries.length];
-}
+type KamusAppProps = {
+  initialEntries: IndexedEntry[];
+  stats: DictionaryStats;
+  alphaCounts: AlphaCount[];
+  posCounts: PosCount[];
+};
 
 function TabIcon({ tab }: { tab: TabKey }) {
   if (tab === 'kamus') {
@@ -167,10 +166,19 @@ function TabIcon({ tab }: { tab: TabKey }) {
   );
 }
 
-export function KamusApp() {
+export function KamusApp({
+  initialEntries,
+  stats,
+  alphaCounts,
+  posCounts,
+}: KamusAppProps) {
+  const { entries, isFullCorpus, getEntryBySlug } = useDictionaryCorpus(initialEntries);
+  const validLetters = useMemo(() => new Set(alphaCounts.map((a) => a.letter)), [alphaCounts]);
+  const validPos = useMemo(() => new Set(posCounts.map((p) => p.pos)), [posCounts]);
+
   const [activeTab, setActiveTab] = useState<TabKey>('kamus');
   const [spotlight, setSpotlight] = useState<{ entry: IndexedEntry; isRandom: boolean }>({
-    entry: indexedEntries[0],
+    entry: initialEntries[0],
     isRandom: false,
   });
 
@@ -180,7 +188,7 @@ export function KamusApp() {
   const [letter, setLetter] = useState('');
   const [pos, setPos] = useState('');
   const [shown, setShown] = useState(PAGE_SIZE);
-  const [selectedId, setSelectedId] = useState<number>(indexedEntries[0]?.id ?? -1);
+  const [selectedId, setSelectedId] = useState<number>(initialEntries[0]?.id ?? -1);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const [searchFocused, setSearchFocused] = useState(false);
@@ -197,12 +205,11 @@ export function KamusApp() {
   const dockRef = useRef<HTMLDivElement>(null);
   const firstCardRef = useRef<HTMLButtonElement>(null);
   const sheetHistoryPushedRef = useRef(false);
+  const pendingUrlKataRef = useRef<string | null>(null);
 
-  // Hydrate daily spotlight, URL params, and saved words after mount to avoid SSR hydration mismatch
+  // Hydrate URL params once on client mount (without waiting for full JSON fetch)
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
-      setSpotlight({ entry: getDailyEntry(), isRandom: false });
-
       try {
         const params = new URLSearchParams(window.location.search);
         const hashKey = window.location.hash.replace(/^#/, '').toLowerCase();
@@ -225,70 +232,88 @@ export function KamusApp() {
         }
 
         const rawLetter = (params.get('huruf') || '').toUpperCase();
-        if (rawLetter && VALID_LETTERS.has(rawLetter)) {
+        if (rawLetter && validLetters.has(rawLetter)) {
           setLetter(rawLetter);
         }
 
         const rawPos = (params.get('pos') || '').toLowerCase();
-        if (rawPos && VALID_POS.has(rawPos)) {
+        if (rawPos && validPos.has(rawPos)) {
           setPos(rawPos);
         }
 
         const rawKata = params.get('kata');
         if (rawKata) {
-          const found = getEntryBySlug(rawKata);
-          if (found) setSelectedId(found.id);
+          pendingUrlKataRef.current = rawKata;
         }
       } catch {
         // ignore malformed URL params
       } finally {
         setUrlHydrated(true);
       }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [validLetters, validPos]);
 
-      try {
-        const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-        if (raw) {
-          const parsed: unknown = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            const ids = parsed
-              .map((slug) => (typeof slug === 'string' ? getEntryBySlug(slug)?.id : undefined))
-              .filter((id): id is number => typeof id === 'number');
-            setSavedIds([...new Set(ids)]);
-          }
-        } else {
-          const legacyRaw = window.localStorage.getItem(LEGACY_SAVED_STORAGE_KEY);
-          if (legacyRaw) {
-            const parsed: unknown = JSON.parse(legacyRaw);
+  // Once the full 3,105-entry corpus is loaded, resolve daily spotlight, ?kata= slug, and saved words
+  useEffect(() => {
+    if (!isFullCorpus) return;
+    const rafId = window.requestAnimationFrame(() => {
+      setSpotlight((prev) =>
+        prev.isRandom ? prev : { entry: getDailyEntryFromList(entries), isRandom: false },
+      );
+
+      if (pendingUrlKataRef.current) {
+        const found = getEntryBySlug(pendingUrlKataRef.current);
+        pendingUrlKataRef.current = null;
+        if (found) setSelectedId(found.id);
+      }
+
+      if (!savedLoaded) {
+        try {
+          const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+          if (raw) {
+            const parsed: unknown = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              const ids = parsed.filter(
-                (id): id is number =>
-                  typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
-              );
+              const ids = parsed
+                .map((slug) => (typeof slug === 'string' ? getEntryBySlug(slug)?.id : undefined))
+                .filter((id): id is number => typeof id === 'number');
               setSavedIds([...new Set(ids)]);
             }
-            window.localStorage.removeItem(LEGACY_SAVED_STORAGE_KEY);
+          } else {
+            const legacyRaw = window.localStorage.getItem(LEGACY_SAVED_STORAGE_KEY);
+            if (legacyRaw) {
+              const parsed: unknown = JSON.parse(legacyRaw);
+              if (Array.isArray(parsed)) {
+                const ids = parsed.filter(
+                  (id): id is number =>
+                    typeof id === 'number' && Number.isInteger(id) && Boolean(entries[id]),
+                );
+                setSavedIds([...new Set(ids)]);
+              }
+              window.localStorage.removeItem(LEGACY_SAVED_STORAGE_KEY);
+            }
           }
+        } catch {
+          // ignore storage errors
+        } finally {
+          setSavedLoaded(true);
         }
-      } catch {
-        // ignore storage errors
-      } finally {
-        setSavedLoaded(true);
       }
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, []);
+  }, [isFullCorpus, entries, getEntryBySlug, savedLoaded]);
 
   useEffect(() => {
-    if (!savedLoaded) return;
+    if (!savedLoaded || !isFullCorpus) return;
     try {
       const slugs = savedIds
-        .map((id) => indexedEntries[id]?.slug)
+        .map((id) => entries[id]?.slug)
         .filter((slug): slug is string => Boolean(slug));
       window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(slugs));
     } catch {
       // ignore storage errors
     }
-  }, [savedIds, savedLoaded]);
+  }, [savedIds, savedLoaded, isFullCorpus, entries]);
 
   // Debounce search input
   useEffect(() => {
@@ -300,8 +325,8 @@ export function KamusApp() {
   }, [inputQuery]);
 
   const results = useMemo(
-    () => filterAndScoreEntries({ query, mode, letter, pos }),
-    [query, mode, letter, pos],
+    () => filterAndScoreFromList(entries, { query, mode, letter, pos }),
+    [entries, query, mode, letter, pos],
   );
 
   const effectiveSelectedId = useMemo(() => {
@@ -310,8 +335,8 @@ export function KamusApp() {
   }, [results, selectedId]);
 
   const selectedEntry = useMemo(
-    () => (effectiveSelectedId >= 0 ? indexedEntries[effectiveSelectedId] ?? null : null),
-    [effectiveSelectedId],
+    () => (effectiveSelectedId >= 0 ? entries[effectiveSelectedId] ?? null : null),
+    [entries, effectiveSelectedId],
   );
 
   // Lock body + root scroll when mobile detail sheet is open
@@ -489,14 +514,14 @@ export function KamusApp() {
 
   const selectEntry = useCallback(
     (id: number, openSheetOnMobile: boolean) => {
-      if (!indexedEntries[id]) return;
+      if (!entries[id]) return;
       setSelectedId(id);
       if (openSheetOnMobile && typeof window !== 'undefined' && window.innerWidth <= 900) {
         searchInputRef.current?.blur();
         openSheet();
       }
     },
-    [openSheet],
+    [entries, openSheet],
   );
 
   const openEntryFromElsewhere = useCallback(
@@ -520,10 +545,10 @@ export function KamusApp() {
   }, []);
 
   const handleShuffleSpotlight = () => {
-    if (indexedEntries.length <= 1) return;
+    if (entries.length <= 1) return;
     let next: IndexedEntry;
     do {
-      next = indexedEntries[Math.floor(Math.random() * indexedEntries.length)];
+      next = entries[Math.floor(Math.random() * entries.length)];
     } while (next.id === spotlight.entry.id);
     setSpotlight({ entry: next, isRandom: true });
   };
@@ -535,7 +560,7 @@ export function KamusApp() {
     if (typeof window !== 'undefined' && window.innerWidth <= 900) {
       searchInputRef.current?.blur();
     }
-    const immediate = filterAndScoreEntries({
+    const immediate = filterAndScoreFromList(entries, {
       query: inputQuery,
       mode,
       letter,
@@ -787,18 +812,18 @@ export function KamusApp() {
 
             <div className="stats" aria-label="Statistik kamus">
               <span className="stat">
-                <b>{dictionaryStats.entries.toLocaleString('id-ID')}</b> lema
+                <b>{stats.entries.toLocaleString('id-ID')}</b> lema
               </span>
               <span className="stat">
-                <b>{dictionaryStats.sublemmas.toLocaleString('id-ID')}</b> sublema / kata
+                <b>{stats.sublemmas.toLocaleString('id-ID')}</b> sublema / kata
                 turunan
               </span>
               <span className="stat">
-                <b>{dictionaryStats.withExample.toLocaleString('id-ID')}</b> entri
+                <b>{stats.withExample.toLocaleString('id-ID')}</b> entri
                 bercontoh kalimat
               </span>
               <span className="stat">
-                <b>{dictionaryStats.withDialect.toLocaleString('id-ID')}</b> entri dengan
+                <b>{stats.withDialect.toLocaleString('id-ID')}</b> entri dengan
                 varian dialek
               </span>
             </div>
@@ -1114,8 +1139,12 @@ export function KamusApp() {
             <div key={resultsAnimKey} className="result-head results-stage">
               <h2>{resultTitle}</h2>
               <span className="count">
-                {results.length.toLocaleString('id-ID')} kata
-                {results.length > shown
+                {(isFullCorpus || query.trim() || letter || pos
+                  ? results.length
+                  : stats.entries
+                ).toLocaleString('id-ID')}{' '}
+                kata
+                {(isFullCorpus ? results.length : stats.entries) > shown
                   ? ` · menampilkan ${Math.min(shown, results.length)}`
                   : ''}
               </span>
@@ -1245,6 +1274,7 @@ export function KamusApp() {
 
               <EntryDetailPanel
                 entry={selectedEntry}
+                entries={entries}
                 sheetOpen={sheetOpen}
                 isSaved={selectedEntry ? savedIds.includes(selectedEntry.id) : false}
                 onToggleSave={toggleSave}
@@ -1258,20 +1288,22 @@ export function KamusApp() {
 
       <QuizTab
         active={activeTab === 'kuis'}
+        entries={entries}
         onOpenDetail={openEntryFromElsewhere}
       />
 
       <SavedTab
         active={activeTab === 'tersimpan'}
+        entries={entries}
         savedIds={savedIds}
         onOpenEntry={openEntryFromElsewhere}
         onRemoveSaved={toggleSave}
         onGoBrowse={() => switchTab('kamus')}
       />
 
-      <GuideTab active={activeTab === 'panduan'} />
+      <GuideTab active={activeTab === 'panduan'} posCounts={posCounts} />
 
-      <AboutTab active={activeTab === 'tentang'} />
+      <AboutTab active={activeTab === 'tentang'} stats={stats} posCounts={posCounts} />
       </div>
 
       {/* Sticky footer untuk Desktop/Tablet (> 700px); di mobile disembunyikan & tampil di tab Tentang */}

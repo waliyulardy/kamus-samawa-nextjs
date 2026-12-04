@@ -6,6 +6,7 @@ const IS_LOCALHOST =
 
 const CORE_PRECACHE_URLS = [
   '/',
+  '/data/kamus.json',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',

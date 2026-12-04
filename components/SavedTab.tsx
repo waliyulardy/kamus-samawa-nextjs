@@ -1,9 +1,10 @@
 'use client';
 
-import { indexedEntries, posShort } from '../lib/dictionary';
+import { type IndexedEntry, posShort } from '../lib/dictionary-core';
 
 type SavedTabProps = {
   active: boolean;
+  entries: IndexedEntry[];
   savedIds: number[];
   onOpenEntry: (id: number) => void;
   onRemoveSaved: (id: number) => void;
@@ -12,6 +13,7 @@ type SavedTabProps = {
 
 export function SavedTab({
   active,
+  entries,
   savedIds,
   onOpenEntry,
   onRemoveSaved,
@@ -51,7 +53,7 @@ export function SavedTab({
         ) : (
           <div className="list">
             {savedIds.map((id) => {
-              const e = indexedEntries[id];
+              const e = entries[id];
               if (!e) return null;
               return (
                 <div key={e.id} className="saved-row">

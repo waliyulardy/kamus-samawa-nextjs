@@ -4,10 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type IndexedEntry,
   fold,
-  indexedEntries,
   posFull,
   posShort,
-} from '../lib/dictionary';
+} from '../lib/dictionary-core';
 
 type QuizDir = 'smw' | 'indo';
 
@@ -18,6 +17,7 @@ type QuizRound = {
 
 type QuizTabProps = {
   active: boolean;
+  entries: IndexedEntry[];
   onOpenDetail: (id: number) => void;
 };
 
@@ -37,7 +37,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
+export function QuizTab({ active, entries, onOpenDetail }: QuizTabProps) {
   const [dir, setDir] = useState<QuizDir>('smw');
   const [correct, setCorrect] = useState(0);
   const [round, setRound] = useState(0);
@@ -47,14 +47,14 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
 
   const pool = useMemo(
     () =>
-      indexedEntries.filter(
+      entries.filter(
         (e) =>
           e.definition &&
           e.definition.length >= 3 &&
           e.definition.length <= 90 &&
           !/^\s*1\s/.test(e.definition),
       ),
-    [],
+    [entries],
   );
 
   const startRound = useCallback(

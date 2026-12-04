@@ -1,4 +1,4 @@
-import { AUTHOR_SITE_URL, SOURCE_PDF_URL } from '../lib/dictionary';
+import { AUTHOR_SITE_URL, SOURCE_PDF_URL } from '../lib/dictionary-core';
 
 type SourceAttributionProps = {
   textClassName?: string;

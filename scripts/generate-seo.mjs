@@ -39,4 +39,8 @@ const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt, 'utf8');
 
-console.log(`Generated sitemap.xml (${entries.length + 1} URLs) and robots.txt`);
+const publicDataDir = path.join(publicDir, 'data');
+fs.mkdirSync(publicDataDir, { recursive: true });
+fs.writeFileSync(path.join(publicDataDir, 'kamus.json'), JSON.stringify(entries), 'utf8');
+
+console.log(`Generated sitemap.xml (${entries.length + 1} URLs), robots.txt, and public/data/kamus.json`);
