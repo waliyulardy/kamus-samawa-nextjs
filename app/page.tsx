@@ -17,8 +17,7 @@ const homeJsonLd = {
       '@id': `${SITE_URL}/#lexicon`,
       name: 'Kamus Samawa–Indonesia',
       url: `${SITE_URL}/`,
-      description:
-        'Leksikon bahasa Samawa (Sumbawa)–Indonesia terbitan Kantor Bahasa berisi 3.105 lema beserta suku kata, kelas kata, contoh kalimat, varian dialek, dan sublema.',
+      description: `Leksikon bahasa Samawa (Sumbawa)–Indonesia terbitan Kantor Bahasa berisi ${dictionaryStats.entries.toLocaleString('id-ID')} lema beserta suku kata, kelas kata, contoh kalimat, varian dialek, dan sublema.`,
       inLanguage: ['id', 'smw'],
     },
   ],

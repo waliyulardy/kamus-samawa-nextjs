@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import { PwaRegister } from '../components/PwaRegister';
-import { SITE_URL } from '../lib/dictionary';
+import { AUTHOR_SITE_URL, SITE_URL, dictionaryStats } from '../lib/dictionary';
 import './globals.css';
 
 const newsreader = Newsreader({
@@ -31,11 +31,13 @@ export const viewport: Viewport = {
   ],
 };
 
+const ENTRY_COUNT_LABEL = dictionaryStats.entries.toLocaleString('id-ID');
+const SITE_DESCRIPTION = `Kamus Samawa–Indonesia: ${ENTRY_COUNT_LABEL} kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Kamus Samawa — Indonesia',
-  description:
-    'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+  description: SITE_DESCRIPTION,
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
     'Kosa kata Sumbawa',
     'Dialek Sumbawa',
   ],
-  authors: [{ name: 'Ardy', url: 'mailto:waliyulardy@gmail.com' }],
+  authors: [{ name: 'Ardy', url: AUTHOR_SITE_URL }],
   creator: 'Ardy',
   alternates: {
     canonical: '/',
@@ -67,23 +69,21 @@ export const metadata: Metadata = {
     locale: 'id_ID',
     siteName: 'Kamus Samawa — Indonesia',
     title: 'Kamus Samawa — Indonesia',
-    description:
-      'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+    description: SITE_DESCRIPTION,
     url: `${SITE_URL}/`,
     images: [
       {
         url: '/kamus-samawa-share.jpg',
         width: 1600,
         height: 1600,
-        alt: 'Kamus Samawa — 3.105 kata Samawa–Indonesia',
+        alt: `Kamus Samawa — ${ENTRY_COUNT_LABEL} kata Samawa–Indonesia`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Kamus Samawa — Indonesia',
-    description:
-      'Kamus Samawa–Indonesia: 3.105 kata yang bisa dicari bolak-balik, lengkap dengan contoh kalimat dan varian dialek.',
+    description: SITE_DESCRIPTION,
     images: ['/kamus-samawa-share.jpg'],
   },
 };
