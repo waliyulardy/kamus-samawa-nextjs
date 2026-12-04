@@ -49,9 +49,9 @@ export async function generateMetadata({
       url,
       images: [
         {
-          url: '/kamus-samawa-share.jpg',
-          width: 1600,
-          height: 1600,
+          url: '/kamus-samawa-og.jpg',
+          width: 1200,
+          height: 630,
           alt: `${entry.lemma} — Kamus Samawa–Indonesia`,
         },
       ],
@@ -60,7 +60,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['/kamus-samawa-share.jpg'],
+      images: ['/kamus-samawa-og.jpg'],
     },
   };
 }

@@ -73,9 +73,9 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/`,
     images: [
       {
-        url: '/kamus-samawa-share.jpg',
-        width: 1600,
-        height: 1600,
+        url: '/kamus-samawa-og.jpg',
+        width: 1200,
+        height: 630,
         alt: `Kamus Samawa — ${ENTRY_COUNT_LABEL} kata Samawa–Indonesia`,
       },
     ],
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Kamus Samawa — Indonesia',
     description: SITE_DESCRIPTION,
-    images: ['/kamus-samawa-share.jpg'],
+    images: ['/kamus-samawa-og.jpg'],
   },
 };
 
