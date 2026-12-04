@@ -7,6 +7,7 @@ import {
   alphaCounts,
   dictionaryStats,
   filterAndScoreEntries,
+  getEntryBySlug,
   indexedEntries,
   posCounts,
   posShort,
@@ -24,7 +25,10 @@ import { ThemeToggle } from './ThemeToggle';
 type TabKey = 'kamus' | 'kuis' | 'tersimpan' | 'panduan' | 'tentang';
 
 const PAGE_SIZE = 40;
-const SAVED_STORAGE_KEY = 'kamus-samawa-saved';
+// Saved words are persisted by slug (stable across data corrections/reordering).
+// The legacy key stored array indexes and is migrated once on load.
+const SAVED_STORAGE_KEY = 'kamus-samawa-saved-v2';
+const LEGACY_SAVED_STORAGE_KEY = 'kamus-samawa-saved';
 const SPECIAL_CHARS = [
   { ch: 'é', title: 'Sisipkan é' },
   { ch: 'ě', title: 'Sisipkan ě' },
@@ -187,13 +191,25 @@ export function KamusApp() {
     try {
       const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const parsed: unknown = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          const valid = parsed.filter(
-            (id): id is number =>
-              typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
-          );
-          setSavedIds(valid);
+          const ids = parsed
+            .map((slug) => (typeof slug === 'string' ? getEntryBySlug(slug)?.id : undefined))
+            .filter((id): id is number => typeof id === 'number');
+          setSavedIds([...new Set(ids)]);
+        }
+      } else {
+        const legacyRaw = window.localStorage.getItem(LEGACY_SAVED_STORAGE_KEY);
+        if (legacyRaw) {
+          const parsed: unknown = JSON.parse(legacyRaw);
+          if (Array.isArray(parsed)) {
+            const ids = parsed.filter(
+              (id): id is number =>
+                typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
+            );
+            setSavedIds([...new Set(ids)]);
+          }
+          window.localStorage.removeItem(LEGACY_SAVED_STORAGE_KEY);
         }
       }
     } catch {
@@ -206,7 +222,10 @@ export function KamusApp() {
   useEffect(() => {
     if (!savedLoaded) return;
     try {
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(savedIds));
+      const slugs = savedIds
+        .map((id) => indexedEntries[id]?.slug)
+        .filter((slug): slug is string => Boolean(slug));
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(slugs));
     } catch {
       // ignore storage errors
     }
