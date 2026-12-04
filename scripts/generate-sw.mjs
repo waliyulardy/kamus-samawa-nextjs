@@ -30,7 +30,10 @@ function collectFiles(dir, filterFn) {
 const staticDir = path.join(outDir, '_next', 'static');
 const precacheAssets = [
   ...collectFiles(path.join(staticDir, 'css'), (name) => name.endsWith('.css')),
-  ...collectFiles(path.join(staticDir, 'chunks'), (name) => name.endsWith('.js')),
+  ...collectFiles(
+    path.join(staticDir, 'chunks'),
+    (name) => name.endsWith('.js') || name.endsWith('.css'),
+  ),
   ...collectFiles(
     path.join(staticDir, 'chunks', 'app'),
     (name) => (name.startsWith('layout-') || name.startsWith('page-')) && name.endsWith('.js'),

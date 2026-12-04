@@ -53,17 +53,20 @@ const EMPTY_SUGGESTIONS = ['makan', 'rumah', 'orang', 'pergi', 'air', 'anak'];
 
 /** Keeps a collapsible panel mounted through its smooth CSS open/close transitions. */
 function useAnimatedPresence(open: boolean, exitMs = 210) {
-  const [mounted, setMounted] = useState(open);
+  const [rendered, setRendered] = useState(open);
   const [active, setActive] = useState(open);
   const [settled, setSettled] = useState(open);
 
+  if (open && !rendered) {
+    setRendered(true);
+  }
+
   useEffect(() => {
     if (open) {
-      setMounted(true);
-      setActive(false);
-      setSettled(false);
       let raf2 = 0;
       const raf1 = window.requestAnimationFrame(() => {
+        setActive(false);
+        setSettled(false);
         raf2 = window.requestAnimationFrame(() => setActive(true));
       });
       const settleTimer = window.setTimeout(() => setSettled(true), 240);
@@ -73,14 +76,12 @@ function useAnimatedPresence(open: boolean, exitMs = 210) {
         window.clearTimeout(settleTimer);
       };
     }
-    if (!mounted) return;
-    setSettled(false);
-    setActive(false);
-    const exitTimer = window.setTimeout(() => setMounted(false), exitMs);
+    if (!rendered) return;
+    const exitTimer = window.setTimeout(() => setRendered(false), exitMs);
     return () => window.clearTimeout(exitTimer);
-  }, [open, mounted, exitMs]);
+  }, [open, rendered, exitMs]);
 
-  return { mounted, active, settled };
+  return { mounted: rendered, active: open && active, settled: open && settled };
 }
 
 function getDailyEntry(): IndexedEntry {
@@ -197,87 +198,84 @@ export function KamusApp() {
   const firstCardRef = useRef<HTMLButtonElement>(null);
   const sheetHistoryPushedRef = useRef(false);
 
-  // Set deterministic daily word on client mount to avoid static-export hydration mismatch
+  // Hydrate daily spotlight, URL params, and saved words after mount to avoid SSR hydration mismatch
   useEffect(() => {
-    setSpotlight({ entry: getDailyEntry(), isRandom: false });
-  }, []);
+    const rafId = window.requestAnimationFrame(() => {
+      setSpotlight({ entry: getDailyEntry(), isRandom: false });
 
-  // Hydrate initial tab, search filters, and selected entry from URL query/hash
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const hashKey = window.location.hash.replace(/^#/, '').toLowerCase();
-      const rawTab = (params.get('tab') || '').toLowerCase();
-      if (VALID_TABS.has(rawTab as TabKey)) {
-        setActiveTab(rawTab as TabKey);
-      } else if (HASH_TAB_ALIAS[hashKey]) {
-        setActiveTab(HASH_TAB_ALIAS[hashKey]);
-      }
-
-      const rawQ = params.get('q');
-      if (rawQ) {
-        setInputQuery(rawQ);
-        setQuery(rawQ);
-      }
-
-      const rawMode = params.get('mode') as SearchMode | null;
-      if (rawMode && VALID_MODES.has(rawMode)) {
-        setMode(rawMode);
-      }
-
-      const rawLetter = (params.get('huruf') || '').toUpperCase();
-      if (rawLetter && VALID_LETTERS.has(rawLetter)) {
-        setLetter(rawLetter);
-      }
-
-      const rawPos = (params.get('pos') || '').toLowerCase();
-      if (rawPos && VALID_POS.has(rawPos)) {
-        setPos(rawPos);
-      }
-
-      const rawKata = params.get('kata');
-      if (rawKata) {
-        const found = getEntryBySlug(rawKata);
-        if (found) setSelectedId(found.id);
-      }
-    } catch {
-      // ignore malformed URL params
-    } finally {
-      setUrlHydrated(true);
-    }
-  }, []);
-
-  // Hydrate saved words from localStorage
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const ids = parsed
-            .map((slug) => (typeof slug === 'string' ? getEntryBySlug(slug)?.id : undefined))
-            .filter((id): id is number => typeof id === 'number');
-          setSavedIds([...new Set(ids)]);
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hashKey = window.location.hash.replace(/^#/, '').toLowerCase();
+        const rawTab = (params.get('tab') || '').toLowerCase();
+        if (VALID_TABS.has(rawTab as TabKey)) {
+          setActiveTab(rawTab as TabKey);
+        } else if (HASH_TAB_ALIAS[hashKey]) {
+          setActiveTab(HASH_TAB_ALIAS[hashKey]);
         }
-      } else {
-        const legacyRaw = window.localStorage.getItem(LEGACY_SAVED_STORAGE_KEY);
-        if (legacyRaw) {
-          const parsed: unknown = JSON.parse(legacyRaw);
+
+        const rawQ = params.get('q');
+        if (rawQ) {
+          setInputQuery(rawQ);
+          setQuery(rawQ);
+        }
+
+        const rawMode = params.get('mode') as SearchMode | null;
+        if (rawMode && VALID_MODES.has(rawMode)) {
+          setMode(rawMode);
+        }
+
+        const rawLetter = (params.get('huruf') || '').toUpperCase();
+        if (rawLetter && VALID_LETTERS.has(rawLetter)) {
+          setLetter(rawLetter);
+        }
+
+        const rawPos = (params.get('pos') || '').toLowerCase();
+        if (rawPos && VALID_POS.has(rawPos)) {
+          setPos(rawPos);
+        }
+
+        const rawKata = params.get('kata');
+        if (rawKata) {
+          const found = getEntryBySlug(rawKata);
+          if (found) setSelectedId(found.id);
+        }
+      } catch {
+        // ignore malformed URL params
+      } finally {
+        setUrlHydrated(true);
+      }
+
+      try {
+        const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+        if (raw) {
+          const parsed: unknown = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            const ids = parsed.filter(
-              (id): id is number =>
-                typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
-            );
+            const ids = parsed
+              .map((slug) => (typeof slug === 'string' ? getEntryBySlug(slug)?.id : undefined))
+              .filter((id): id is number => typeof id === 'number');
             setSavedIds([...new Set(ids)]);
           }
-          window.localStorage.removeItem(LEGACY_SAVED_STORAGE_KEY);
+        } else {
+          const legacyRaw = window.localStorage.getItem(LEGACY_SAVED_STORAGE_KEY);
+          if (legacyRaw) {
+            const parsed: unknown = JSON.parse(legacyRaw);
+            if (Array.isArray(parsed)) {
+              const ids = parsed.filter(
+                (id): id is number =>
+                  typeof id === 'number' && Number.isInteger(id) && Boolean(indexedEntries[id]),
+              );
+              setSavedIds([...new Set(ids)]);
+            }
+            window.localStorage.removeItem(LEGACY_SAVED_STORAGE_KEY);
+          }
         }
+      } catch {
+        // ignore storage errors
+      } finally {
+        setSavedLoaded(true);
       }
-    } catch {
-      // ignore storage errors
-    } finally {
-      setSavedLoaded(true);
-    }
+    });
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   useEffect(() => {
@@ -306,16 +304,14 @@ export function KamusApp() {
     [query, mode, letter, pos],
   );
 
-  // Auto-select first result when current selection is not in results
-  useEffect(() => {
-    if (results.length > 0 && !results.some((e) => e.id === selectedId)) {
-      setSelectedId(results[0].id);
-    }
+  const effectiveSelectedId = useMemo(() => {
+    if (results.length === 0) return selectedId;
+    return results.some((e) => e.id === selectedId) ? selectedId : results[0].id;
   }, [results, selectedId]);
 
   const selectedEntry = useMemo(
-    () => (selectedId >= 0 ? indexedEntries[selectedId] ?? null : null),
-    [selectedId],
+    () => (effectiveSelectedId >= 0 ? indexedEntries[effectiveSelectedId] ?? null : null),
+    [effectiveSelectedId],
   );
 
   // Lock body + root scroll when mobile detail sheet is open
@@ -1165,7 +1161,7 @@ export function KamusApp() {
                             key={e.id}
                             ref={idx === 0 ? firstCardRef : undefined}
                             type="button"
-                            className={`card${e.id === selectedId ? ' selected' : ''}`}
+                            className={`card${e.id === effectiveSelectedId ? ' selected' : ''}`}
                             onClick={() => selectEntry(e.id, true)}
                           >
                             <span className="card-top">

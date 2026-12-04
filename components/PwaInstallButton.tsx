@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -13,82 +13,66 @@ declare global {
   }
 }
 
+type PwaMode = 'none' | 'standalone' | 'prompt' | 'ios';
+
+const PWA_STATE_EVENT = 'pwa-state-change';
+
+function getPwaMode(): PwaMode {
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+  if (standalone) return 'standalone';
+  if (window.__deferredPwaPrompt) return 'prompt';
+
+  const ua = window.navigator.userAgent || '';
+  const ios =
+    /iphone|ipad|ipod/i.test(ua) ||
+    (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+  return ios ? 'ios' : 'none';
+}
+
+function subscribePwaMode(onStoreChange: () => void) {
+  const onBeforeInstall = (ev: Event) => {
+    ev.preventDefault();
+    window.__deferredPwaPrompt = ev as BeforeInstallPromptEvent;
+    onStoreChange();
+  };
+  const onAppInstalled = () => {
+    window.__deferredPwaPrompt = null;
+    onStoreChange();
+  };
+  window.addEventListener('pwa-prompt-ready', onStoreChange);
+  window.addEventListener(PWA_STATE_EVENT, onStoreChange);
+  window.addEventListener('beforeinstallprompt', onBeforeInstall);
+  window.addEventListener('appinstalled', onAppInstalled);
+  return () => {
+    window.removeEventListener('pwa-prompt-ready', onStoreChange);
+    window.removeEventListener(PWA_STATE_EVENT, onStoreChange);
+    window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.removeEventListener('appinstalled', onAppInstalled);
+  };
+}
+
 export function PwaInstallButton() {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [isIosHint, setIsIosHint] = useState(false);
+  const pwaMode = useSyncExternalStore<PwaMode>(subscribePwaMode, getPwaMode, () => 'none');
   const [showIosModal, setShowIosModal] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
 
-  useEffect(() => {
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) {
-      setIsStandalone(true);
-      return;
-    }
-
-    const ua = window.navigator.userAgent || '';
-    const ios =
-      /iphone|ipad|ipod/i.test(ua) ||
-      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-    if (ios) {
-      setIsIosHint(true);
-    }
-
-    if (window.__deferredPwaPrompt) {
-      setDeferredPrompt(window.__deferredPwaPrompt);
-      setIsIosHint(false);
-    }
-
-    const onPromptReady = () => {
-      if (window.__deferredPwaPrompt) {
-        setDeferredPrompt(window.__deferredPwaPrompt);
-        setIsIosHint(false);
-      }
-    };
-
-    const onBeforeInstall = (ev: Event) => {
-      ev.preventDefault();
-      const promptEv = ev as BeforeInstallPromptEvent;
-      window.__deferredPwaPrompt = promptEv;
-      setDeferredPrompt(promptEv);
-      setIsIosHint(false);
-    };
-
-    const onAppInstalled = () => {
-      window.__deferredPwaPrompt = null;
-      setDeferredPrompt(null);
-      setIsIosHint(false);
-      setShowIosModal(false);
-      setIsStandalone(true);
-    };
-
-    window.addEventListener('pwa-prompt-ready', onPromptReady);
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onAppInstalled);
-    return () => {
-      window.removeEventListener('pwa-prompt-ready', onPromptReady);
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onAppInstalled);
-    };
-  }, []);
-
-  if (isStandalone || (!deferredPrompt && !isIosHint)) {
+  if (pwaMode === 'none' || pwaMode === 'standalone') {
     return null;
   }
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+    const prompt = window.__deferredPwaPrompt;
+    if (prompt) {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
       if (choice.outcome === 'accepted') {
-        setDeferredPrompt(null);
+        window.__deferredPwaPrompt = null;
+        window.dispatchEvent(new Event(PWA_STATE_EVENT));
       }
       return;
     }
-    if (isIosHint) {
+    if (pwaMode === 'ios') {
       setShowIosModal(true);
     }
   };

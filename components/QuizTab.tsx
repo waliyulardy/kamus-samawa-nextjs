@@ -86,9 +86,9 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
   );
 
   useEffect(() => {
-    if (active && !current) {
-      startRound(dir);
-    }
+    if (!active || current) return;
+    const rafId = window.requestAnimationFrame(() => startRound(dir));
+    return () => window.cancelAnimationFrame(rafId);
   }, [active, current, dir, startRound]);
 
   const handleDirChange = (nextDir: QuizDir) => {

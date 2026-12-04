@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -66,22 +66,39 @@ function ThemeIcon({ mode }: { mode: ThemeMode }) {
   );
 }
 
+const THEME_EVENT = 'kamus-samawa-theme-change';
+
+function getStoredTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'system';
+}
+
+function subscribeTheme(onStoreChange: () => void) {
+  window.addEventListener('storage', onStoreChange);
+  window.addEventListener(THEME_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener('storage', onStoreChange);
+    window.removeEventListener(THEME_EVENT, onStoreChange);
+  };
+}
+
 export function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>('system');
+  const mode = useSyncExternalStore<ThemeMode>(
+    subscribeTheme,
+    getStoredTheme,
+    () => 'system',
+  );
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark' || saved === 'system') {
-        setMode(saved);
-        applyTheme(saved);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
+    applyTheme(mode);
+  }, [mode]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,11 +121,11 @@ export function ThemeToggle() {
   }, [open]);
 
   const handleSelect = (next: ThemeMode) => {
-    setMode(next);
     applyTheme(next);
     setOpen(false);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
+      window.dispatchEvent(new Event(THEME_EVENT));
     } catch {
       // ignore storage errors
     }
