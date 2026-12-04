@@ -1,4 +1,4 @@
-import data from '../data/kamus_samawa_lengkap.json';
+import data from '../data/kamus_samawa_lengkap.json' with { type: 'json' };
 
 export type Sublemma = {
   term: string;
@@ -78,7 +78,7 @@ export function slugify(lemma: string): string {
 
 // Normalisasi pencarian: tidak peka aksen dan apostrof,
 // supaya balé = bale, dan do / do' / do’ semuanya ketemu.
-export function normalize(text: string): string {
+function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -293,17 +293,3 @@ export function findSublemmaTarget(term: string): IndexedEntry | undefined {
     (x) => fold(x.lemma) === foldedNoDots || x.lemma === term,
   );
 }
-
-export function searchEntries(query: string, pos = ''): Entry[] {
-  const q = normalize(query.trim());
-  return entries.filter((e) => {
-    if (pos && e.pos !== pos) return false;
-    if (!q) return true;
-    const haystack = normalize(
-      [e.lemma, e.definition, e.example_samawa, e.example_id].filter(Boolean).join(' '),
-    );
-    return haystack.includes(q);
-  });
-}
-
-export const posList = [...new Set(entries.map((e) => e.pos).filter(Boolean))].sort();
