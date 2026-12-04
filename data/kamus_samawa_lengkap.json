@@ -2285,20 +2285,20 @@
     "lemma": "bagerik",
     "syllables": "ba.ge.rik",
     "pos": "v",
-    "definition": "rnenggoyangkan untuk pohon (agar jatuh buah atau daunnya jatuh berguguran)",
+    "definition": "menggoyangkan untuk pohon (agar jatuh buah atau daunnya jatuh berguguran)",
     "dialects": "",
     "example_samawa": "pas dapat bao bang-bang -- ndeq Madi",
-    "example_id": "setelah sarnpai di atas (pohon) tiba-tiba parnan Madi rnenggoyang-goyangkan",
+    "example_id": "setelah sampai di atas (pohon) tiba-tiba paman Madi menggoyang-goyangkan",
     "sublemmas": []
   },
   {
     "lemma": "bagetak",
     "syllables": "ba.ge.tak",
     "pos": "v",
-    "definition": "rnengajak; rnena warkan",
+    "definition": "mengajak; menawarkan",
     "dialects": "",
     "example_samawa": "no roa no tu -- !amen tu mangan",
-    "example_id": "kalau kita rnakan, kita tidak boleh tidak rnengajak ternan",
+    "example_id": "kalau kita makan, kita tidak boleh tidak mengajak teman",
     "sublemmas": []
   },
   {
@@ -4484,7 +4484,7 @@
     "lemma": "biak",
     "syllables": "bi.ak",
     "pos": "n",
-    "definition": "as rna",
+    "definition": "asma",
     "dialects": "",
     "example_samawa": "·· nya nan",
     "example_id": "dia mengidap penyakit asma",
@@ -5076,7 +5076,7 @@
     "pos": "n",
     "definition": "nama sejenis kayu yang sering dingunakan sebagai kayu penyanggah ketika mengecor bangunan bo.se = pa.da.yung n dayung",
     "dialects": "DTn",
-    "example_samawa": "ete -- nan rna tulalo balayar",
+    "example_samawa": "ete -- nan ma tulalo balayar",
     "example_id": "ambillah dayung perahu itu agar kita pergi berlayar",
     "sublemmas": [
       {
@@ -5195,17 +5195,17 @@
     "definition": "serpihan dari kayu yang rapuh",
     "dialects": "",
     "example_samawa": "pen6 bubuk pang bale 6r6ngku",
-    "example_id": "banyak serpihan kayu yang rapuh rurnah sawah saya 1bu.buka keadaan sesuatu yang rusak dimakan rayap",
+    "example_id": "banyak serpihan kayu yang rapuh rumah sawah saya 1bu.buka keadaan sesuatu yang rusak dimakan rayap",
     "sublemmas": []
   },
   {
     "lemma": "budak",
     "syllables": "bu.dak",
     "pos": "n",
-    "definition": "ularn",
+    "definition": "ulam",
     "dialects": "DJ, DT, D], dan DTn",
     "example_samawa": "ka kubawa -- kales 6/at",
-    "example_id": "telah saya bawa ularn dari gunung rotan rnudah yang dapat dibakar dan dirnakan bu.en z",
+    "example_id": "telah saya bawa ulam dari gunung rotan mudah yang dapat dibakar dan dimakan bu.en z",
     "sublemmas": []
   },
   {
@@ -5961,7 +5961,7 @@
     "lemma": "cera",
     "syllables": "ce.ra",
     "pos": "n",
-    "definition": "ritual menyembelih ayam atau hewan di atas kendaraan yang barn dibeli dengan maksud mengharapkan keselamatan",
+    "definition": "ritual menyembelih ayam atau hewan di atas kendaraan yang baru dibeli dengan maksud mengharapkan keselamatan",
     "dialects": "",
     "example_samawa": "",
     "example_id": "",
@@ -6021,7 +6021,7 @@
     "lemma": "cipo",
     "syllables": "ci.po",
     "pos": "n",
-    "definition": "penutup kepala perempuan pada zarnan dahulu",
+    "definition": "penutup kepala perempuan pada zaman dahulu",
     "dialects": "",
     "example_samawa": "",
     "example_id": "",
@@ -6154,7 +6154,7 @@
     "definition": "peluit",
     "dialects": "",
     "example_samawa": "ada --mu ke",
-    "example_id": "apakah karnu memiliki peluit",
+    "example_id": "apakah kamu memiliki peluit",
     "sublemmas": []
   },
   {
@@ -8372,12 +8372,12 @@
     "definition": "jewer",
     "dialects": "DT, DJ, dan DTn, DJ",
     "example_samawa": "na keras lalo - anakmu",
-    "example_id": "jangan terlalu keras karnu jewer anakmu",
+    "example_id": "jangan terlalu keras kamu jewer anakmu",
     "sublemmas": [
       {
         "term": "ka.nge.rap",
         "pos": "v",
-        "def": "rnerasa kegelian"
+        "def": "merasa kegelian"
       }
     ]
   },
@@ -8646,10 +8646,10 @@
     "lemma": "gesang",
     "syllables": "ge.sang",
     "pos": "n",
-    "definition": "warna rnerah bercarnpur dengan warna sedikit putih",
+    "definition": "warna merah bercampur dengan warna sedikit putih",
     "dialects": "",
     "example_samawa": "jaran -- nan kam kujual",
-    "example_id": "kuda yang berwarna rnerah sedikit bercarnpur dengan warna putih itu sudah saya jual; baso",
+    "example_id": "kuda yang berwarna merah sedikit bercampur dengan warna putih itu sudah saya jual; baso",
     "sublemmas": []
   },
   {
@@ -8659,14 +8659,14 @@
     "definition": "ajak; tawar",
     "dialects": "",
     "example_samawa": "nos -- dengan nya ta",
-    "example_id": "dia tidak rnengajak ternan rnakan",
+    "example_id": "dia tidak mengajak teman makan",
     "sublemmas": []
   },
   {
     "lemma": "getas",
     "syllables": "ge.tas",
     "pos": "v",
-    "definition": "rnernotong dahan rnenggu nakan jari, --pusuk katabang nan rna tupinaq jangan beraiq, potong daun papaya itu supaya dibuat sayuran!",
+    "definition": "memotong dahan menggunakan jari, --pusuk katabang nan ma tupinaq jangan beraiq, potong daun papaya itu supaya dibuat sayuran!",
     "dialects": "",
     "example_samawa": "",
     "example_id": "",
@@ -8731,12 +8731,12 @@
     "definition": "1 gila",
     "dialects": "",
     "example_samawa": "tau -- balangan pang angkang bale",
-    "example_id": "orang gila berjalan di depan rurnah; 2 sangat suka terhadap sesuatu: -- ko manjeng nya ta, dia sangat suka terhadap pacarnya",
+    "example_id": "orang gila berjalan di depan rumah; 2 sangat suka terhadap sesuatu: -- ko manjeng nya ta, dia sangat suka terhadap pacarnya",
     "sublemmas": [
       {
         "term": "ba.gi.Ia",
         "pos": "v",
-        "def": "berpacaran; rnencari cewek untuk rnenjadi pacar"
+        "def": "berpacaran; mencari cewek untuk menjadi pacar"
       },
       {
         "term": "pa.gi.la",
@@ -8768,7 +8768,7 @@
     "definition": "giliran, gentian",
     "dialects": "",
     "example_samawa": "nopoka kena ku--",
-    "example_id": "bel urn kena giliran saya",
+    "example_id": "belum kena giliran saya",
     "sublemmas": [
       {
         "term": "ba.gi.ler",
@@ -9452,7 +9452,7 @@
     "definition": "siram/menyirami ubun- ubun bayi",
     "dialects": "",
     "example_samawa": "-- nopoka mupaneng anakmu",
-    "example_id": "sirarnlah ubun-ubun bayi itu sebelum dimandikan!",
+    "example_id": "siramlah ubun-ubun bayi itu sebelum dimandikan!",
     "sublemmas": []
   },
   {
@@ -9549,7 +9549,7 @@
     "definition": "ilmu hi tam",
     "dialects": "",
     "example_samawa": "na beang saket ate diri nan endi sakena kau --",
-    "example_id": "jangan sampai dia marah nanti kamu dipelet dengan ilmu hitarnnya",
+    "example_id": "jangan sampai dia marah nanti kamu dipelet dengan ilmu hitamnya",
     "sublemmas": []
   },
   {
@@ -10105,7 +10105,7 @@
     "definition": "mengakali atau menjebak",
     "dialects": "",
     "example_samawa": "nya ta roa -- dengan",
-    "example_id": "dia suka mengakali atau menjebak ternan.",
+    "example_id": "dia suka mengakali atau menjebak teman.",
     "sublemmas": []
   },
   {
@@ -11338,7 +11338,7 @@
     "definition": "telah",
     "dialects": "",
     "example_samawa": "-- kulalo lako bale denganku",
-    "example_id": "saya telah pergi ke rumah ternan saya",
+    "example_id": "saya telah pergi ke rumah teman saya",
     "sublemmas": []
   },
   {
@@ -12230,7 +12230,7 @@
     "lemma": "kandeseq",
     "syllables": "kan.deseq",
     "pos": "n",
-    "definition": "permainan anak-anak yang dilakukan dengan cara melempar batu ke atas dan dalam waktu singkat tangan yang melempar batu tadi mengambil tumpukan batu dalam jurnlah tertentu di bawah dan selanjutnya harus meraih kembali batu yang dilembapar tadi",
+    "definition": "permainan anak-anak yang dilakukan dengan cara melempar batu ke atas dan dalam waktu singkat tangan yang melempar batu tadi mengambil tumpukan batu dalam jumlah tertentu di bawah dan selanjutnya harus meraih kembali batu yang dilembapar tadi",
     "dialects": "",
     "example_samawa": "",
     "example_id": "",
@@ -12310,7 +12310,7 @@
     "lemma": "kanti",
     "syllables": "kan.ti",
     "pos": "n",
-    "definition": "ternan atau sahabat perempuan",
+    "definition": "teman atau sahabat perempuan",
     "dialects": "",
     "example_samawa": "silam ngesar --",
     "example_id": "mari mampir sahabat",
@@ -12885,7 +12885,7 @@
     "lemma": "kater",
     "syllables": "ka.ter",
     "pos": "n",
-    "definition": "bambu pengirnbang pada perahu",
+    "definition": "bambu pengimbang pada perahu",
     "dialects": "",
     "example_samawa": "polak --sampan nan",
     "example_id": "perahuitumambupengimbangnya patah",
@@ -13027,10 +13027,10 @@
     "lemma": "keber",
     "syllables": "ke.ber",
     "pos": "v",
-    "definition": "rnengipas",
+    "definition": "mengipas",
     "dialects": "",
     "example_samawa": "-- adimu bau na peno lalo sio",
-    "example_id": "kipaslah adikrnu supaya tidak terlalu banyak keringatnya",
+    "example_id": "kipaslah adikmu supaya tidak terlalu banyak keringatnya",
     "sublemmas": []
   },
   {
@@ -13060,7 +13060,7 @@
     "definition": "kedelai",
     "dialects": "DT, DJ, dan DTn, DJ",
     "example_samawa": "kutanam -- pang",
-    "example_id": "umu, saya rnenanarn kedelai di",
+    "example_id": "umu, saya menanam kedelai di",
     "sublemmas": []
   },
   {
@@ -13183,20 +13183,20 @@
     "lemma": "kekang",
     "syllables": "ke.kang",
     "pos": "v",
-    "definition": "rnengekang",
+    "definition": "mengekang",
     "dialects": "",
     "example_samawa": "na -- lalo anakmu",
-    "example_id": "jangan terlalu dikekang k anakrnu! g",
+    "example_id": "jangan terlalu dikekang k anakmu! g",
     "sublemmas": []
   },
   {
     "lemma": "kelak",
     "syllables": "ke.lak",
     "pos": "v",
-    "definition": "rnengarnbil rnakanan dengan k tangan atau tanpa alat lain",
+    "definition": "mengambil makanan dengan k tangan atau tanpa alat lain",
     "dialects": "",
     "example_samawa": "kuda mu-- tepung nan",
-    "example_id": "rnengapa karnu rnengarnbil jajan dengan tangan",
+    "example_id": "mengapa kamu mengambil jajan dengan tangan",
     "sublemmas": []
   },
   {
@@ -13518,7 +13518,7 @@
     "definition": "kempes",
     "dialects": "",
     "example_samawa": "na beang --bal nan",
-    "example_id": "jangan biarkan kern pes bola itu",
+    "example_id": "jangan biarkan kempes bola itu",
     "sublemmas": []
   },
   {
@@ -13773,7 +13773,7 @@
     "definition": "mendahului",
     "dialects": "DJ",
     "example_samawa": "kapuli - musu nya nan",
-    "example_id": "cepat sekali dia mendahului rnusuhnya",
+    "example_id": "cepat sekali dia mendahului musuhnya",
     "sublemmas": []
   },
   {
@@ -14870,7 +14870,7 @@
     "lemma": "langko",
     "syllables": "lang.ko",
     "pos": "v",
-    "definition": "pementasan at au pembacaan puisi tradisional yang disarnpaikan oleh dua orang",
+    "definition": "pementasan at au pembacaan puisi tradisional yang disampaikan oleh dua orang",
     "dialects": "",
     "example_samawa": "kupinaq lawas tawa --",
     "example_id": "membuat puisi tradisional untuk pementasan yang disampaikan oleh dua orang",
@@ -17119,7 +17119,7 @@
     "lemma": "mantaliak",
     "syllables": "man.ta.liak",
     "pos": "v",
-    "definition": "bernyayi dengan keras sehingga suara tidak mencapai nada yang diinginkan man.ta.re.ne = ta.ma.re.ne n anai-anai",
+    "definition": "bernyanyi dengan keras sehingga suara tidak mencapai nada yang diinginkan man.ta.re.ne = ta.ma.re.ne n anai-anai",
     "dialects": "DT dan DJ",
     "example_samawa": "buku kaku boe kakan !eng--",
     "example_id": "buku saya habis dimakan anai-anai",
@@ -19433,7 +19433,7 @@
     "lemma": "nyaronga",
     "syllables": "nya.ro.nga",
     "pos": "n",
-    "definition": "pohon yang terbongkar bersama akanrnya",
+    "definition": "pohon yang terbongkar bersama akarnya",
     "dialects": "",
     "example_samawa": "",
     "example_id": "",
@@ -26010,7 +26010,7 @@
     "definition": "1 Iaki-Iaki; Ielaki",
     "dialects": "DJ dan DT, DTn",
     "example_samawa": "tau --",
-    "example_id": "orang Iaki-laki; 2 suami: -- kaku r6a ngamuk, suami saya suka marah; 3 jantan: nan p6 mu - amin mu bauq dapat tau sawai nan, kamu bam dibilang jantan apabila bisa mendapatkan cewek itu 1sa.la.kiq z ra.ne z nge.Ja.ki n suarni: me pang --mu, di mana suamimu?",
+    "example_id": "orang Iaki-laki; 2 suami: -- kaku r6a ngamuk, suami saya suka marah; 3 jantan: nan p6 mu - amin mu bauq dapat tau sawai nan, kamu bam dibilang jantan apabila bisa mendapatkan cewek itu 1sa.la.kiq z ra.ne z nge.Ja.ki n suami: me pang --mu, di mana suamimu?",
     "sublemmas": []
   },
   {
@@ -26020,7 +26020,7 @@
     "definition": "salam",
     "dialects": "",
     "example_samawa": "sanapat - ku ko inaq bapamu",
-    "example_id": "sampaikan salarnku kepada orang tuamu.",
+    "example_id": "sampaikan salamku kepada orang tuamu.",
     "sublemmas": []
   },
   {
@@ -27441,10 +27441,10 @@
     "lemma": "sapedam",
     "syllables": "sa.pe.dam",
     "pos": "v",
-    "definition": "pejarnkan",
+    "definition": "pejamkan",
     "dialects": "",
     "example_samawa": "-- mata nene'k dunung",
-    "example_id": "kalian pejarnkan matadulu",
+    "example_id": "kalian pejamkan matadulu",
     "sublemmas": []
   },
   {
@@ -36374,7 +36374,7 @@
     "pos": "v",
     "definition": "dipalsukan",
     "dialects": "",
-    "example_samawa": "barang rna lema laku",
+    "example_samawa": "barang ma lema laku",
     "example_id": "dipalsukan barang supaya cepat laku",
     "sublemmas": []
   },
@@ -36382,10 +36382,10 @@
     "lemma": "yasapeda",
     "syllables": "ya.sa.peda",
     "pos": "v",
-    "definition": "dipadarnkan",
+    "definition": "dipadamkan",
     "dialects": "",
     "example_samawa": "tode nan -- dila",
-    "example_id": "dipadarnkan lampu oleh anak itu pe.dam =",
+    "example_id": "dipadamkan lampu oleh anak itu pe.dam =",
     "sublemmas": []
   },
   {
