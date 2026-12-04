@@ -7,7 +7,7 @@ type AboutTabProps = {
 
 export function AboutTab({ active }: AboutTabProps) {
   return (
-    <section id="pane-tentang" className="tab-pane pane-pad" hidden={!active}>
+    <section id="pane-tentang" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
         <div className="pane-head">
           <h2>Tentang kamus ini</h2>

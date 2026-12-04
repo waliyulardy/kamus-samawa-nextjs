@@ -24,6 +24,20 @@ import { ThemeToggle } from './ThemeToggle';
 
 type TabKey = 'kamus' | 'kuis' | 'tersimpan' | 'panduan' | 'tentang';
 
+const VALID_TABS = new Set<TabKey>(['kamus', 'kuis', 'tersimpan', 'panduan', 'tentang']);
+const HASH_TAB_ALIAS: Record<string, TabKey> = {
+  kamus: 'kamus',
+  leksikon: 'kamus',
+  kuis: 'kuis',
+  tersimpan: 'tersimpan',
+  panduan: 'panduan',
+  fonologi: 'panduan',
+  tentang: 'tentang',
+};
+const VALID_MODES = new Set<SearchMode>(['all', 'samawa', 'indo']);
+const VALID_LETTERS = new Set(alphaCounts.map((a) => a.letter));
+const VALID_POS = new Set(posCounts.map((p) => p.pos));
+
 const PAGE_SIZE = 40;
 // Saved words are persisted by slug (stable across data corrections/reordering).
 // The legacy key stored array indexes and is migrated once on load.
@@ -175,15 +189,62 @@ export function KamusApp() {
 
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
+  const [urlHydrated, setUrlHydrated] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const topbarRef = useRef<HTMLElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const firstCardRef = useRef<HTMLButtonElement>(null);
+  const sheetHistoryPushedRef = useRef(false);
 
   // Set deterministic daily word on client mount to avoid static-export hydration mismatch
   useEffect(() => {
     setSpotlight({ entry: getDailyEntry(), isRandom: false });
+  }, []);
+
+  // Hydrate initial tab, search filters, and selected entry from URL query/hash
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const hashKey = window.location.hash.replace(/^#/, '').toLowerCase();
+      const rawTab = (params.get('tab') || '').toLowerCase();
+      if (VALID_TABS.has(rawTab as TabKey)) {
+        setActiveTab(rawTab as TabKey);
+      } else if (HASH_TAB_ALIAS[hashKey]) {
+        setActiveTab(HASH_TAB_ALIAS[hashKey]);
+      }
+
+      const rawQ = params.get('q');
+      if (rawQ) {
+        setInputQuery(rawQ);
+        setQuery(rawQ);
+      }
+
+      const rawMode = params.get('mode') as SearchMode | null;
+      if (rawMode && VALID_MODES.has(rawMode)) {
+        setMode(rawMode);
+      }
+
+      const rawLetter = (params.get('huruf') || '').toUpperCase();
+      if (rawLetter && VALID_LETTERS.has(rawLetter)) {
+        setLetter(rawLetter);
+      }
+
+      const rawPos = (params.get('pos') || '').toLowerCase();
+      if (rawPos && VALID_POS.has(rawPos)) {
+        setPos(rawPos);
+      }
+
+      const rawKata = params.get('kata');
+      if (rawKata) {
+        const found = getEntryBySlug(rawKata);
+        if (found) setSelectedId(found.id);
+      }
+    } catch {
+      // ignore malformed URL params
+    } finally {
+      setUrlHydrated(true);
+    }
   }, []);
 
   // Hydrate saved words from localStorage
@@ -335,11 +396,70 @@ export function KamusApp() {
     return () => document.removeEventListener('mousedown', onPointerDown);
   }, [filterDrawerOpen]);
 
+  // Sync tab, search filters, and non-default selected word to URL without polluting history
+  useEffect(() => {
+    if (!urlHydrated || typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (activeTab !== 'kamus') params.set('tab', activeTab);
+    if (query.trim()) params.set('q', query.trim());
+    if (mode !== 'all') params.set('mode', mode);
+    if (letter) params.set('huruf', letter);
+    if (pos) params.set('pos', pos);
+    if (
+      activeTab === 'kamus' &&
+      selectedEntry &&
+      results.length > 0 &&
+      selectedEntry.id !== results[0].id
+    ) {
+      params.set('kata', selectedEntry.slug);
+    }
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
+  }, [urlHydrated, activeTab, query, mode, letter, pos, selectedEntry, results]);
+
+  // Open/close mobile detail sheet with Android/browser Back button support
+  const openSheet = useCallback(() => {
+    setSheetOpen(true);
+    if (typeof window !== 'undefined' && !sheetHistoryPushedRef.current) {
+      window.history.pushState(
+        { ...(window.history.state ?? {}), kamusSheet: true },
+        '',
+        window.location.href,
+      );
+      sheetHistoryPushedRef.current = true;
+    }
+  }, []);
+
+  const closeSheet = useCallback(() => {
+    setSheetOpen(false);
+    if (typeof window !== 'undefined' && sheetHistoryPushedRef.current) {
+      sheetHistoryPushedRef.current = false;
+      if (window.history.state && (window.history.state as { kamusSheet?: boolean }).kamusSheet) {
+        window.history.back();
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (sheetHistoryPushedRef.current) {
+        sheetHistoryPushedRef.current = false;
+        setSheetOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
-        setSheetOpen(false);
+        closeSheet();
         setFilterDrawerOpen(false);
       } else if (
         ev.key === '/' &&
@@ -352,30 +472,36 @@ export function KamusApp() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [activeTab]);
+  }, [activeTab, closeSheet]);
 
-  const switchTab = useCallback((name: TabKey) => {
-    setActiveTab(name);
-    setSheetOpen(false);
-    setFilterDrawerOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const switchTab = useCallback(
+    (name: TabKey) => {
+      setActiveTab(name);
+      closeSheet();
+      setFilterDrawerOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [closeSheet],
+  );
 
   const handleBrandClick = () => {
     setActiveTab('kamus');
-    setSheetOpen(false);
+    closeSheet();
     setFilterDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const selectEntry = useCallback((id: number, openSheetOnMobile: boolean) => {
-    if (!indexedEntries[id]) return;
-    setSelectedId(id);
-    if (openSheetOnMobile && typeof window !== 'undefined' && window.innerWidth <= 900) {
-      searchInputRef.current?.blur();
-      setSheetOpen(true);
-    }
-  }, []);
+  const selectEntry = useCallback(
+    (id: number, openSheetOnMobile: boolean) => {
+      if (!indexedEntries[id]) return;
+      setSelectedId(id);
+      if (openSheetOnMobile && typeof window !== 'undefined' && window.innerWidth <= 900) {
+        searchInputRef.current?.blur();
+        openSheet();
+      }
+    },
+    [openSheet],
+  );
 
   const openEntryFromElsewhere = useCallback(
     (id: number) => {
@@ -584,6 +710,7 @@ export function KamusApp() {
             <button
               type="button"
               role="tab"
+              aria-controls="pane-kamus"
               aria-selected={activeTab === 'kamus' ? 'true' : 'false'}
               onClick={() => switchTab('kamus')}
             >
@@ -593,6 +720,7 @@ export function KamusApp() {
             <button
               type="button"
               role="tab"
+              aria-controls="pane-kuis"
               aria-selected={activeTab === 'kuis' ? 'true' : 'false'}
               onClick={() => switchTab('kuis')}
             >
@@ -604,6 +732,7 @@ export function KamusApp() {
             <button
               type="button"
               role="tab"
+              aria-controls="pane-tersimpan"
               aria-selected={activeTab === 'tersimpan' ? 'true' : 'false'}
               onClick={() => switchTab('tersimpan')}
             >
@@ -614,6 +743,7 @@ export function KamusApp() {
             <button
               type="button"
               role="tab"
+              aria-controls="pane-panduan"
               aria-selected={activeTab === 'panduan' ? 'true' : 'false'}
               onClick={() => switchTab('panduan')}
             >
@@ -625,6 +755,7 @@ export function KamusApp() {
             <button
               type="button"
               role="tab"
+              aria-controls="pane-tentang"
               aria-selected={activeTab === 'tentang' ? 'true' : 'false'}
               onClick={() => switchTab('tentang')}
             >
@@ -735,7 +866,7 @@ export function KamusApp() {
         </section>
       ) : null}
 
-      <div id="pane-kamus" className="tab-pane" hidden={activeTab !== 'kamus'}>
+      <div id="pane-kamus" role="tabpanel" className="tab-pane" hidden={activeTab !== 'kamus'}>
         {/* Compact Sticky Search + Direction + Contextual Chars + Filter Trigger */}
         <div className="dock" ref={dockRef}>
           <div className="wrap">
@@ -1122,7 +1253,7 @@ export function KamusApp() {
                 isSaved={selectedEntry ? savedIds.includes(selectedEntry.id) : false}
                 onToggleSave={toggleSave}
                 onSelectEntry={selectEntry}
-                onCloseSheet={() => setSheetOpen(false)}
+                onCloseSheet={closeSheet}
               />
             </div>
           </div>
@@ -1162,6 +1293,7 @@ export function KamusApp() {
         <button
           type="button"
           role="tab"
+          aria-controls="pane-kamus"
           aria-selected={activeTab === 'kamus' ? 'true' : 'false'}
           onClick={() => switchTab('kamus')}
         >
@@ -1171,6 +1303,7 @@ export function KamusApp() {
         <button
           type="button"
           role="tab"
+          aria-controls="pane-kuis"
           aria-selected={activeTab === 'kuis' ? 'true' : 'false'}
           onClick={() => switchTab('kuis')}
         >
@@ -1180,6 +1313,7 @@ export function KamusApp() {
         <button
           type="button"
           role="tab"
+          aria-controls="pane-tersimpan"
           aria-selected={activeTab === 'tersimpan' ? 'true' : 'false'}
           onClick={() => switchTab('tersimpan')}
         >
@@ -1194,6 +1328,7 @@ export function KamusApp() {
         <button
           type="button"
           role="tab"
+          aria-controls="pane-panduan"
           aria-selected={activeTab === 'panduan' ? 'true' : 'false'}
           onClick={() => switchTab('panduan')}
         >
@@ -1203,6 +1338,7 @@ export function KamusApp() {
         <button
           type="button"
           role="tab"
+          aria-controls="pane-tentang"
           aria-selected={activeTab === 'tentang' ? 'true' : 'false'}
           onClick={() => switchTab('tentang')}
         >

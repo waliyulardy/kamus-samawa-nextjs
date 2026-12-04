@@ -18,7 +18,7 @@ export function SavedTab({
   onGoBrowse,
 }: SavedTabProps) {
   return (
-    <section id="pane-tersimpan" className="tab-pane pane-pad" hidden={!active}>
+    <section id="pane-tersimpan" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
         <div className="pane-head">
           <h2>Kata tersimpan</h2>

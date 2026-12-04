@@ -6,7 +6,7 @@ type GuideTabProps = {
 
 export function GuideTab({ active }: GuideTabProps) {
   return (
-    <section id="pane-panduan" className="tab-pane pane-pad" hidden={!active}>
+    <section id="pane-panduan" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
         <div className="pane-head">
           <h2>Tata Fonologi &amp; Dialek</h2>

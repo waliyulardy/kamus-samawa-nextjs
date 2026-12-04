@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   type IndexedEntry,
@@ -29,6 +29,60 @@ export function EntryDetailPanel({
   onCloseSheet,
 }: EntryDetailPanelProps) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  // Accessibility: focus trap & focus restoration when mobile detail sheet is open
+  useEffect(() => {
+    if (!sheetOpen) {
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        prev.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    prevFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeBtnRef.current?.focus({ preventScroll: true });
+    });
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Tab') return;
+      const container = asideRef.current;
+      if (!container) return;
+      const focusables = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (ev.shiftKey) {
+        if (!active || active === first || !container.contains(active)) {
+          ev.preventDefault();
+          last.focus();
+        }
+      } else if (!active || active === last || !container.contains(active)) {
+        ev.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [sheetOpen]);
 
   useEffect(() => {
     if (copiedId === null) return;
@@ -80,8 +134,16 @@ export function EntryDetailPanel({
 
   return (
     <>
-      <aside className={`detail${sheetOpen ? ' open' : ''}`} aria-label="Detail kata">
+      <aside
+        ref={asideRef}
+        className={`detail${sheetOpen ? ' open' : ''}`}
+        role={sheetOpen ? 'dialog' : undefined}
+        aria-modal={sheetOpen ? 'true' : undefined}
+        aria-labelledby={sheetOpen ? 'detail-entry-lemma' : undefined}
+        aria-label={sheetOpen ? undefined : 'Detail kata'}
+      >
         <button
+          ref={closeBtnRef}
           type="button"
           className="detail-close"
           onClick={onCloseSheet}
@@ -102,7 +164,9 @@ export function EntryDetailPanel({
 
         <div className="detail-head">
           <div className="detail-kicker">Lema · {posFull(entry.pos)}</div>
-          <div className="detail-lemma">{entry.lemma}</div>
+          <div id="detail-entry-lemma" className="detail-lemma">
+            {entry.lemma}
+          </div>
           {entry.syllables ? <div className="detail-syll">{entry.syllables}</div> : null}
           <div className="detail-tags">
             {entry.pos ? (
@@ -222,6 +286,7 @@ export function EntryDetailPanel({
       </aside>
       <div
         className={`sheet-backdrop${sheetOpen ? ' open' : ''}`}
+        aria-hidden="true"
         onClick={onCloseSheet}
       />
     </>

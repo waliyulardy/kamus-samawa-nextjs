@@ -112,7 +112,7 @@ export function QuizTab({ active, onOpenDetail }: QuizTabProps) {
   const isOk = answered && answer !== null && pickedId === answer.id;
 
   return (
-    <section id="pane-kuis" className="tab-pane pane-pad" hidden={!active}>
+    <section id="pane-kuis" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
         <div className="quiz-wrap">
           <div className="pane-head">
