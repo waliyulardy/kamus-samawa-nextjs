@@ -20,5 +20,9 @@
         "prebuild": "node scripts/generate-seo.mjs",
         "start": "next start"
     },
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "packageManager": "yarn@1.22.22",
+    "engines": {
+        "node": ">=20"
+    }
 }

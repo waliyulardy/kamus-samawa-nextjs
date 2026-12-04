@@ -3,9 +3,8 @@
 /.pnp
 .pnp.*
 
-# Lock files
+# Lock files (project uses yarn; yarn.lock is committed)
 package-lock.json
-yarn.lock
 pnpm-lock.yaml
 bun.lockb
 bun.lock
