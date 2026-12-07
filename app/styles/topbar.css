@@ -328,12 +328,42 @@
 }
 
 @media (max-width:840px) and (min-width:701px) {
-  .tab-quiz-long {
+  .tab-quiz-long,
+  .tab-long-dialect,
+  .install-btn-label {
     display: none
   }
 
+  .topbar-inner {
+    gap: 8px;
+    padding: 0 12px
+  }
+
+  .topbar-brand {
+    font-size: 16px;
+    gap: 6px
+  }
+
+  .topbar-tabs {
+    gap: 2px
+  }
+
   .topbar-tabs button {
-    padding: 6px 7px
+    font-size: 12px;
+    padding: 5px 6px;
+    gap: 4px
+  }
+
+  .topbar-tabs button svg {
+    width: 13px;
+    height: 13px
+  }
+
+  .install-btn {
+    padding: 5px;
+    width: 30px;
+    height: 30px;
+    justify-content: center
   }
 }
 

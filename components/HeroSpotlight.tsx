@@ -5,6 +5,7 @@ import {
   type IndexedEntry,
   posShort,
 } from '../lib/dictionary-core';
+import { SateraJontal } from './SateraJontal';
 
 type HeroSpotlightProps = {
   stats: DictionaryStats;
@@ -62,6 +63,14 @@ export function HeroSpotlight({
                 {[spotlight.entry.syllables, posShort(spotlight.entry.pos)]
                   .filter(Boolean)
                   .join(' · ')}
+              </span>
+              <span className="spotlight-jontal">
+                <SateraJontal
+                  code={spotlight.entry.satera_jontal}
+                  text={spotlight.entry.satera_jontal ? undefined : spotlight.entry.lemma}
+                  label={`Aksara Satera Jontal untuk ${spotlight.entry.lemma}`}
+                  size="sm"
+                />
               </span>
             </div>
             <div className="spotlight-def">{spotlight.entry.definition}</div>

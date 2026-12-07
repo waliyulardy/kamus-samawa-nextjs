@@ -7,6 +7,7 @@ import {
   posShort,
 } from '../lib/dictionary-core';
 import { HighlightedText } from './HighlightedText';
+import { SateraJontal } from './SateraJontal';
 
 const EMPTY_SUGGESTIONS = ['makan', 'rumah', 'orang', 'pergi', 'air', 'anak'];
 
@@ -90,6 +91,14 @@ export function ResultList({
                     {e.dialects ? (
                       <span className="dialect-badge">dialek: {e.dialects}</span>
                     ) : null}
+                    <span className="card-jontal">
+                      <SateraJontal
+                        code={e.satera_jontal}
+                        text={e.satera_jontal ? undefined : e.lemma}
+                        label={`Aksara Satera Jontal untuk ${e.lemma}`}
+                        size="md"
+                      />
+                    </span>
                   </span>
 
                   <span className="card-def">

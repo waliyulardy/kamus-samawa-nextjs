@@ -1,11 +1,11 @@
-import { type PosCount, posFull } from '../lib/dictionary-core';
+import { SATERA_CORE_CHART, SATERA_VOWEL_CHART } from '../lib/satera-jontal';
+import { SateraJontal } from './SateraJontal';
 
 type GuideTabProps = {
   active: boolean;
-  posCounts: PosCount[];
 };
 
-export function GuideTab({ active, posCounts }: GuideTabProps) {
+export function GuideTab({ active }: GuideTabProps) {
   return (
     <section id="pane-panduan" role="tabpanel" className="tab-pane pane-pad" hidden={!active}>
       <div className="wrap">
@@ -137,17 +137,44 @@ export function GuideTab({ active, posCounts }: GuideTabProps) {
         </div>
 
         <div className="guide-sec">
-          <h3>Kelas kata</h3>
-          <p>Singkatan kelas kata yang dipakai di seluruh entri kamus:</p>
-          <div className="legend">
-            {posCounts.map(({ pos, count }) => (
-              <div key={pos}>
-                <code>{pos}</code>
-                <span>
-                  {posFull(pos)} — {count.toLocaleString('id-ID')} kata
-                </span>
+          <h3>Aksara Satera Jontal</h3>
+          <p>
+            Setiap lema dalam kamus ini juga dipetakan ke aksara tradisional{' '}
+            <strong>Satera Jontal</strong> (aksara Samawa / Sumbawa) merujuk proposal
+            Unicode <em>UTC L2/16-096</em> dan buku muatan lokal{' '}
+            <em>Belajar Baca Tulis Satera Jontal</em>. Sistem ini berjenis{' '}
+            <em>abugida</em>: 19 huruf dasar (<em>Ina Satera</em> + <code>qa</code>)
+            memiliki vokal bawaan <code>/a/</code>, diubah dengan 4 tanda vokal (
+            <code>i</code> titik atas, <code>u</code> titik bawah, <code>e</code> garis
+            kiri, <code>o</code> garis kanan), serta tanda pemati (<em>kekan</em>{' '}
+            <code>ˇ</code>) di atas huruf untuk konsonan penutup suku kata.
+          </p>
+
+          <div className="jontal-grid" aria-label="Tabel huruf dasar Ina Satera">
+            {SATERA_CORE_CHART.map((item) => (
+              <div key={item.label} className="jontal-cell">
+                <SateraJontal code={item.code} size="md" label={`Huruf ${item.label}`} />
+                <span>{item.label}</span>
               </div>
             ))}
+          </div>
+
+          <div className="jontal-vowels" aria-label="Tanda vokal dan pemati kekan">
+            {SATERA_VOWEL_CHART.map((item) => (
+              <div key={item.label} className="jontal-vowel-item">
+                <SateraJontal code={item.code} size="md" label={item.label} />
+                <div>
+                  <b>{item.label}</b>
+                  <small>{item.note}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="jontal-sample">
+            <span className="jontal-sample-label">Contoh penulisan:</span>
+            <SateraJontal text="satera jontal" size="md" label="Satera Jontal" />
+            <span className="jontal-sample-latin">satera jontal</span>
           </div>
         </div>
       </div>

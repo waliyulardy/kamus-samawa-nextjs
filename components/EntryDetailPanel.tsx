@@ -10,6 +10,7 @@ import {
   slugify,
   splitDefinition,
 } from '../lib/dictionary-core';
+import { SateraJontal } from './SateraJontal';
 
 type EntryDetailPanelProps = {
   entry: IndexedEntry | null;
@@ -170,6 +171,15 @@ export function EntryDetailPanel({
             {entry.lemma}
           </div>
           {entry.syllables ? <div className="detail-syll">{entry.syllables}</div> : null}
+          <div className="detail-jontal">
+            <SateraJontal
+              code={entry.satera_jontal}
+              text={entry.satera_jontal ? undefined : entry.lemma}
+              label={`Aksara Satera Jontal untuk ${entry.lemma}`}
+              size="lg"
+            />
+            <span className="detail-jontal-cap">Satera Jontal</span>
+          </div>
           <div className="detail-tags">
             {entry.pos ? (
               <span className="pos-badge">

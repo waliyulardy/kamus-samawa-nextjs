@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { SateraJontal } from '../../../components/SateraJontal';
 import { ThemeToggle } from '../../../components/ThemeToggle';
 import {
   SITE_URL,
@@ -128,6 +129,15 @@ export default async function KataPage({ params }: { params: Promise<{ slug: str
                 {entry.lemma}
               </h1>
               {entry.syllables ? <div className="detail-syll">{entry.syllables}</div> : null}
+              <div className="detail-jontal">
+                <SateraJontal
+                  code={entry.satera_jontal}
+                  text={entry.satera_jontal ? undefined : entry.lemma}
+                  label={`Aksara Satera Jontal untuk ${entry.lemma}`}
+                  size="lg"
+                />
+                <span className="detail-jontal-cap">Satera Jontal</span>
+              </div>
               <div className="detail-tags">
                 {entry.pos ? (
                   <span className="pos-badge">

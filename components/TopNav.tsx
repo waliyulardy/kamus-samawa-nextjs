@@ -96,7 +96,8 @@ export function TopNav({
           >
             <TabIcon tab="panduan" />
             <span>
-              <span className="tab-long">Tata </span>Fonologi &amp; Dialek
+              <span className="tab-long">Tata </span>Fonologi
+              <span className="tab-long-dialect"> &amp; Dialek</span>
             </span>
           </button>
           <button

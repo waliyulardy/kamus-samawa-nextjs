@@ -1,4 +1,9 @@
-import { type DictionaryStats, type PosCount, posFull } from '../lib/dictionary-core';
+import {
+  type DictionaryStats,
+  OFFICIAL_DIGITAL_REFERENCES,
+  type PosCount,
+  posFull,
+} from '../lib/dictionary-core';
 import { SourceAttribution } from './SourceAttribution';
 
 type AboutTabProps = {
@@ -14,8 +19,9 @@ export function AboutTab({ active, stats, posCounts }: AboutTabProps) {
         <div className="pane-head">
           <h2>Tentang kamus ini</h2>
           <p>
-            Latar belakang data, konvensi penulisan entri, dan daftar singkatan kelas kata
-            yang digunakan di seluruh leksikon Kamus Samawa–Indonesia.
+            Latar belakang data, konvensi penulisan entri, daftar singkatan kelas kata,
+            serta referensi digital resmi yang menjadi rujukan kamus dan pengembangan
+            aksara Satera Jontal.
           </p>
         </div>
 
@@ -72,6 +78,47 @@ export function AboutTab({ active, stats, posCounts }: AboutTabProps) {
               ))}
             </div>
           </div>
+        </div>
+
+        <div className="about-panel about-refs">
+          <h3>Referensi digital resmi</h3>
+          <p>
+            Dokumen dari Kemendikdasmen dan Unicode Consortium berikut menjadi rujukan
+            utama korpus leksikon serta kajian pengodean dan integrasi aksara{' '}
+            <strong>Satera Jontal</strong>.
+          </p>
+          <ul className="ref-list">
+            {OFFICIAL_DIGITAL_REFERENCES.map((ref) => (
+              <li key={ref.id}>
+                <a
+                  className="ref-item"
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="ref-top">
+                    <span className="ref-badge">{ref.badge}</span>
+                    <svg
+                      className="ref-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 17 17 7" />
+                      <path d="M8 7h9v9" />
+                    </svg>
+                  </span>
+                  <span className="ref-title">{ref.title}</span>
+                  <span className="ref-inst">{ref.institution}</span>
+                  <span className="ref-desc">{ref.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

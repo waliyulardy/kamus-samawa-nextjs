@@ -541,7 +541,7 @@ export function KamusApp({
           onGoBrowse={() => switchTab('kamus')}
         />
 
-        <GuideTab active={activeTab === 'panduan'} posCounts={posCounts} />
+        <GuideTab active={activeTab === 'panduan'} />
 
         <AboutTab active={activeTab === 'tentang'} stats={stats} posCounts={posCounts} />
       </div>
