@@ -7,6 +7,7 @@ export type Sublemma = {
 export type Entry = {
   lemma: string;
   syllables?: string;
+  satera_jontal?: string;
   pos?: string;
   definition: string;
   dialects?: string;
@@ -41,6 +42,63 @@ export const SITE_URL = 'https://kamussumbawa.waliyulardy.id';
 export const SOURCE_PDF_URL =
   'https://repositori.kemendikdasmen.go.id/23862/1/KAMUS%20SAMAWA%20INDONESIA.pdf';
 export const AUTHOR_SITE_URL = 'https://waliyulardy.id';
+
+export type DigitalReference = {
+  id: string;
+  title: string;
+  institution: string;
+  badge: string;
+  url: string;
+  description: string;
+};
+
+export const OFFICIAL_DIGITAL_REFERENCES: DigitalReference[] = [
+  {
+    id: 'kemendikdasmen-kamus',
+    title: 'Kamus Samawa–Indonesia',
+    institution: 'Kantor Bahasa NTB · Kemendikdasmen',
+    badge: 'PDF',
+    url: SOURCE_PDF_URL,
+    description:
+      'Sumber korpus utama 3.105 lema, contoh kalimat, varian dialek, dan kata turunan bahasa Samawa–Indonesia.',
+  },
+  {
+    id: 'unicode-l2-16-096',
+    title: 'Representing Sumbawa in Unicode',
+    institution: 'Unicode Consortium (Anshuman Pandey, 2016)',
+    badge: 'UTC L2/16-096 · PDF',
+    url: 'https://www.unicode.org/L2/L2016/16096-sumbawa.pdf',
+    description:
+      'Proposal teknis pengodean aksara Satera Jontal (Sumbawa): inventaris 19 huruf dasar, tanda vokal, dan varian regional Ano Rawi serta Ano Siyep.',
+  },
+  {
+    id: 'unicode-l2-16-075',
+    title: 'Proposal to encode VIRAMA signs for Buginese',
+    institution: 'Unicode Consortium (Anshuman Pandey, 2016)',
+    badge: 'UTC L2/16-075 · PDF',
+    url: 'https://www.unicode.org/L2/L2016/16075-buginese-virama-signs.pdf',
+    description:
+      'Kajian tanda pemati vokal (virama / kekan) untuk menuliskan konsonan penutup suku kata pada aksara Sumbawa, Bima, dan Ende.',
+  },
+  {
+    id: 'unicode-l2-16-159',
+    title: "Preliminary proposal to encode 'Buginese Extensions' in Unicode",
+    institution: 'Unicode Consortium (Anshuman Pandey, 2016)',
+    badge: 'UTC L2/16-159 · PDF',
+    url: 'https://www.unicode.org/L2/L2016/16159-buginese-ext.pdf',
+    description:
+      'Rancangan blok ekstensi rumpun aksara Lontara termasuk karakter tambahan dan variasi glif untuk bahasa Samawa.',
+  },
+  {
+    id: 'unicode-tn35',
+    title: 'Indonesian and Philippine Scripts and Extensions',
+    institution: 'Unicode Consortium (Christopher Miller)',
+    badge: 'UTN #35',
+    url: 'https://www.unicode.org/notes/tn35/',
+    description:
+      'Tinjauan komparatif aksara-aksara tradisional Nusantara dan Filipina dalam rumpun Brahmi/Lontara beserta status pengodeannya.',
+  },
+];
 
 export const POS_LABEL: Record<string, string> = {
   n: 'nomina · kata benda',

@@ -22,6 +22,11 @@ function slugify(lemma) {
 }
 
 const entries = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+for (const entry of entries) {
+  if (!entry.satera_jontal || typeof entry.satera_jontal !== 'string') {
+    throw new Error(`Missing satera_jontal on lemma "${entry.lemma}"`);
+  }
+}
 const lastmod = new Date().toISOString().split('T')[0];
 
 const urls = [

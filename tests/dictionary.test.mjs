@@ -19,6 +19,12 @@ import {
   slugify,
   splitDefinition,
 } from '../lib/dictionary.ts';
+import {
+  formatSateraCode,
+  lemmaToSateraCode,
+  parseSateraCode,
+  transliterateToSateraJontal,
+} from '../lib/satera-jontal.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -165,4 +171,52 @@ test('SEO script keeps valid sitemaps.org namespace and identical slugify', () =
   const seoSrc = fs.readFileSync(path.join(rootDir, 'scripts', 'generate-seo.mjs'), 'utf8');
   assert.match(seoSrc, /http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9/);
   assert.doesNotMatch(seoSrc, /sitemapp\.org/);
+});
+
+test('Satera Jontal matches L2/16-096 official primer examples', () => {
+  assert.equal(lemmaToSateraCode('belajar'), 'be.la.ja.r0');
+  assert.equal(lemmaToSateraCode('baca'), 'ba.ca');
+  assert.equal(lemmaToSateraCode('tulis'), 'tu.li.s0');
+  assert.equal(lemmaToSateraCode('satera jontal'), 'sa.te.ra jo.n0.ta.l0');
+  assert.equal(lemmaToSateraCode('oleh'), 'o.le.h0');
+  assert.equal(lemmaToSateraCode('yos sudarso'), 'yo.s0 su.da.r0.so');
+  assert.equal(lemmaToSateraCode('urip sumoharjo'), 'u.ri.p0 su.mo.ha.r0.jo');
+});
+
+test('Satera Jontal handles Samawa accents, glottal stops, digraphs, and compounds', () => {
+  assert.equal(lemmaToSateraCode('aba'), 'a.ba');
+  assert.equal(lemmaToSateraCode('kapal'), 'ka.pa.l0');
+  assert.equal(lemmaToSateraCode('balé'), 'ba.le');
+  assert.equal(lemmaToSateraCode('bĕnar'), 'be.na.r0');
+  assert.equal(lemmaToSateraCode("do'"), 'do.q0');
+  assert.equal(lemmaToSateraCode('pinaq'), 'pi.na.q0');
+  assert.equal(lemmaToSateraCode('bungarasang'), 'bu.nga.ra.sa.ng0');
+  assert.equal(lemmaToSateraCode('agar-agar'), 'a.ga.r0 a.ga.r0');
+});
+
+test('Satera Jontal format/parse round-trips cleanly', () => {
+  for (const word of ['aba', 'pinaq', 'bungarasang', "do'", 'satera jontal', 'óba']) {
+    const tokens = transliterateToSateraJontal(word);
+    const code = formatSateraCode(tokens);
+    assert.deepEqual(parseSateraCode(code), tokens);
+  }
+});
+
+test('all 3,105 entries in data and public kamus.json have valid mapped satera_jontal', () => {
+  const publicData = JSON.parse(
+    fs.readFileSync(path.join(rootDir, 'public', 'data', 'kamus.json'), 'utf8'),
+  );
+  assert.equal(entries.length, 3105);
+  assert.equal(publicData.length, 3105);
+
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    const pub = publicData[i];
+    assert.ok(entry.satera_jontal && entry.satera_jontal.length > 0, `missing on ${entry.lemma}`);
+    assert.equal(entry.satera_jontal, pub.satera_jontal);
+    assert.equal(entry.satera_jontal, lemmaToSateraCode(entry.lemma));
+    const parsed = parseSateraCode(entry.satera_jontal);
+    assert.ok(parsed.length > 0, `failed parse for ${entry.lemma}`);
+    assert.equal(formatSateraCode(parsed), entry.satera_jontal);
+  }
 });
